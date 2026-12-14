@@ -1,0 +1,22 @@
+name: Documentation
+description: Something in the documentation is wrong, unclear, outdated or overstated.
+labels: ["documentation"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: File and section
+      placeholder: docs/BUILD.md, "Requirements"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear?
+      description: Claims that go beyond the evidence are especially important to report.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested wording

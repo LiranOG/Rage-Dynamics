@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RAGE DYNAMICS session events v1",
+  "type": "object",
+  "required": [
+    "event",
+    "epoch",
+    "config",
+    "fault",
+    "mode"
+  ],
+  "properties": {
+    "event": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "epoch": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551614
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551614
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "config": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551614
+    },
+    "fault": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 32
+    },
+    "mode": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    }
+  },
+  "additionalProperties": false
+}

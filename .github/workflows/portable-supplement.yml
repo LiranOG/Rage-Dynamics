@@ -1,0 +1,34 @@
+# Supplementary GCC build of offline FFB test subsets. Manual only: these scripts were verified with
+# GCC 15.2 and have not yet been verified with the runner's GCC 14. This is not full platform support.
+name: Portable GCC supplement (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gcc-subsets:
+    name: GCC 14 offline subsets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use GCC 14 for g++
+        run: |
+          mkdir -p "$RUNNER_TEMP/gcc"
+          ln -s "$(command -v g++-14)" "$RUNNER_TEMP/gcc/g++"
+          echo "$RUNNER_TEMP/gcc" >> "$GITHUB_PATH"
+      - name: Toolchain
+        run: g++ --version && python3 --version
+      - name: FFB-01 and FFB-02 groups (O2, ASan+UBSan)
+        run: bash scripts/ffb02_portable.sh ci .
+      - name: FFB-03 groups (O2, ASan+UBSan, TSan)
+        run: bash tests/ffb03/portable.sh ci full
+      - name: Show FFB-03 log
+        if: always()
+        run: cat out/ci/portable.log || true

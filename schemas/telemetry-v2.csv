@@ -1,0 +1,50 @@
+tel,bit,semantic,name,unit,payload,scope,ref_quantity,ref_unit
+TEL-01,0,1,rimAngle,rad,scalar,global,Rim (handwheel) angle,rad
+TEL-02,1,2,rimVelocity,radPerSec,scalar,global,Rim angular velocity,rad/s
+TEL-03,2,3,rotation,rad,positive,global,Device rotation range,rad
+TEL-04,3,4,vx,speed,scalar,global,Vehicle longitudinal speed,m/s
+TEL-05,4,5,vy,speed,scalar,global,Vehicle lateral speed,m/s
+TEL-06,5,6,yawRate,radPerSec,scalar,global,Yaw rate,rad/s
+TEL-07,6,7,ay,acceleration,scalar,global,Lateral acceleration,m/s^2
+TEL-08,7,8,ax,acceleration,scalar,global,Longitudinal acceleration,m/s^2
+TEL-09,8,9,steer,ratio,normalized,global,Game steering input,1 (normalized -1..1)
+TEL-10,9,10,roadAngle,rad,scalar,wheel,Road-wheel steer angle per wheel,rad
+TEL-11,10,11,maximumSteer,rad,positive,global,Maximum steer angle,rad
+TEL-12,11,12,steeringRatio,ratio,positive,global,Overall steering ratio,1 (rad/rad)
+TEL-13,12,13,contact,flag,flag,wheel,Wheel contact flag,bool
+TEL-14,13,14,normalLoad,newtons,load,wheel,Wheel normal load,N
+TEL-15,14,15,patchVelocity,speed,vector,wheel,Contact-patch velocity per wheel,m/s
+TEL-16,15,16,heading,ratio,heading,wheel,Wheel heading per wheel,1 (unit vector)
+TEL-17,16,17,slipAngle,rad,scalar,wheel,Slip angle per wheel,rad
+TEL-18,17,18,slipRatio,ratio,scalar,wheel,Longitudinal slip ratio per wheel,1
+TEL-19,18,19,peripheralSpeed,speed,scalar,wheel,Tyre peripheral speed,m/s
+TEL-20,19,20,wheelSpeed,radPerSec,scalar,wheel,Wheel angular speed,rad/s
+TEL-21,20,21,radius,metres,positive,wheel,Tyre effective radius,m
+TEL-22,21,22,friction,ratio,positive,wheel,Surface friction coefficient,1
+TEL-23,22,23,damage,code,damage,wheel,Tyre damage state,enum
+TEL-24,23,24,compression,metres,scalar,wheel,Suspension compression,m
+TEL-25,24,25,suspensionSpeed,speed,scalar,wheel,Suspension velocity,m/s
+TEL-26,25,26,lateralForce,newtons,scalar,wheel,Lateral tyre force,N
+TEL-27,26,27,longitudinalForce,newtons,scalar,wheel,Longitudinal tyre force,N
+TEL-28,27,28,aligningMoment,nm,scalar,wheel,Tyre aligning moment,N m
+TEL-29,28,29,native,nm,scalar,global,Native rack force or steering-column torque,N m (or N)
+TEL-30,29,30,mass,kg,positive,global,Vehicle mass,kg
+TEL-31,30,31,cg,metres,cg,global,CG location (a; b; h),m
+TEL-32,31,32,yawInertia,inertia,positive,global,Yaw moment of inertia,kg m^2
+TEL-33,32,33,wheelbaseTrack,metres,dimensions,global,Wheelbase and track,m
+TEL-34,33,34,mechanicalTrail,metres,scalar,global,Mechanical trail,m
+TEL-35,34,35,pneumaticTrail,metres,positive,global,Pneumatic trail at zero slip / contact half-length,m
+TEL-36,35,36,corneringStiffness,stiffness,positive,global,Cornering stiffness,N/rad
+TEL-37,36,37,peakSlip,rad,positive,global,Sliding/peak slip angle,rad
+TEL-38,37,38,assist,ratio,scalar,global,Power-assist characteristic,1 or N m
+TEL-39,38,39,engine,flag,flag,global,Engine running flag,bool
+TEL-40,39,40,physicsSeq,count,tick,global,Physics tick sequence,count
+TEL-41,40,41,step,seconds,positive,global,Physics step,s
+TEL-42,41,42,sourceTimestamp,ns,timestamp,global,Source timestamp,ns
+TEL-43,42,43,ownership,identity,owner,global,Vehicle identity and control ownership,id/enum
+TEL-44,43,44,paused,flag,flag,global,Pause/menu/cutscene state,bool
+TEL-45,44,45,focused,flag,flag,global,Application focus,bool
+TEL-46,45,46,collision,impulse,vector,global,Collision impulse/contact event,N s
+TEL-47,46,47,surface,code,material,wheel,Surface material identifier,enum
+TEL-48,47,48,class,code,vehicle,global,Vehicle class/domain,enum
+TEL-49,48,49,buildCapabilities,mask,build,global,Build fingerprint and adapter capability mask,bitmask

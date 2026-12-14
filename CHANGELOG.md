@@ -1,0 +1,1687 @@
+# Changelog
+
+All notable changes to RAGE DYNAMICS are recorded in this file. It is also the project's engineering record:
+every work package and every release adds a detailed entry, and earlier entries are never removed.
+
+The format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/), extended with mandatory
+engineering sections. Versions follow [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html). While
+the major version is 0, any release may change interfaces, formats and behaviour.
+
+## How to read this file
+
+- **Releases.** A `## [x.y.z]` heading is a public release. `0.4.0-alpha` is the first one. No public
+  release, tag or commit existed before it.
+- **Pre-public history.** Work done before the first release is recorded under
+  *Pre-public development history* by internal milestone ID, for example `P01-WP02` or `FFB-03`. Milestone
+  IDs are not version numbers. They were never tagged or released, and no Git history was reconstructed for
+  them.
+- **Evidence references.** A reference such as `FFB-02/16` names report 16 of the private development
+  record of that milestone. These references give traceability. The private record is not published. Paths
+  such as `core/ffb/solver.cpp` refer to files in this repository.
+- **Evidence classes.** Each result says what it ran against:
+  - *software*: unit or integration tests on synthetic data;
+  - *mock*: the deterministic mock backend, mock session or virtual actuator;
+  - *simulation*: the virtual steering plant;
+  - *physical input*: historical, owner-supervised, input-only sessions on one Thrustmaster T300 RS GT;
+  - *research or design*: documents, not code.
+
+  No entry describes physical force-feedback output, because none has ever been sent.
+- **Unknown values.** Where the record does not support a value, the entry says *Not recorded* or
+  *Unknown* instead of estimating one.
+- **Dates.** Milestone dates are local completion dates (UTC+02:00) taken from the development record.
+
+The rules for keeping this file are in [docs/RELEASE_PROCESS.md](docs/RELEASE_PROCESS.md#changelog-policy).
+The reusable entry template is [docs/CHANGELOG_ENTRY_TEMPLATE.md](docs/CHANGELOG_ENTRY_TEMPLATE.md).
+`scripts/public/check_changelog.py` checks the structure of this file. A structural check cannot show that
+an entry is true. Every entry needs evidence-backed review.
+
+## Index
+
+Releases, newest first:
+
+| Entry | Kind | Date | Registered CTest groups | Gate |
+|---|---|---|---:|---|
+| Unreleased | Changes after the 0.4.0-alpha candidate | — | — | — |
+| 0.4.0-alpha | First public release (source only) | Pending publication | 57 | Recorded at publication |
+
+Pre-public milestones, in the order the work was done:
+
+| Milestone | Kind | Date | Registered CTest groups at close | Gate at close |
+|---|---|---|---:|---|
+| P00 | Technical discovery and feasibility | 2026-12-12 | — | G00 PARTIAL |
+| P01-WP01 | C++20 foundation and read-only input probe | 2026-12-12 | 8 | G01-A, G01-B PASS; G01 PARTIAL |
+| P01-WP02 | Supervised physical input verification | 2026-12-12 | 8 | G01-C PASS (input only); G01 PARTIAL |
+| P01-WP03 | Input hardening and mock torque supervisor | 2026-12-12 | 18 | PARTIAL |
+| REF-01 | Reference research and FFB solver design | 2026-12-12 | 18 | Research complete; no gate change |
+| P01-WP03-R | Input recovery and physical revalidation | 2026-12-13 | 18 | PARTIAL |
+| FFB-01 | Versioned offline FFB contracts | 2026-12-13 | 28 | PASS, offline contracts |
+| FFB-01-AUDIT | Independent contract audit and remediation | 2026-12-13 | 36 | PASS, offline contracts |
+| FFB-02 | Tier A synthetic solver, virtual plant, detector | 2026-12-13 | 49 | PASS, registered criteria; detector coverage PARTIAL |
+| FFB-03 | Mock output pipeline, lease, eligibility, watchdog | 2026-12-14 | 57 | PASS, restricted offline mock scope |
+| PUB-01 | Release engineering: local preparation | 2026-12-14 | 57 | Ready for owner review; not published |
+| PUB-01-PUBLISH | Release engineering: license, changelog, publication | Started 2026-12-14 | 57 | In progress when this file was written |
+
+## [Unreleased]
+
+Changes made after the 0.4.0-alpha candidate are listed here until they are released.
+
+- No changes yet.
+
+## [0.4.0-alpha] - Pending
+
+The release date is recorded when the release is actually published. It is added later as a normal
+forward change. The tagged tree does not contain a predicted date.
+
+### Release identity
+
+| Field | Value |
+|---|---|
+| Version | `0.4.0-alpha`. The CMake numeric project version is `0.4.0`. |
+| Date | Pending publication. |
+| Previous version | None. This is the first public release. |
+| Compare link | None. There is no earlier version. |
+| Status | Alpha. Source-only offline research preview. |
+| Work packages | Engineering: P00 to FFB-03. Release engineering: PUB-01 and PUB-01-PUBLISH. |
+| License | `GPL-3.0-only` ([LICENSE](LICENSE), [docs/PROVENANCE.md](docs/PROVENANCE.md)) |
+| Engineering baseline | FFB-03 offline source archive. Its digest is in [docs/PROVENANCE.md](docs/PROVENANCE.md). |
+
+### Executive summary and scope
+
+This is the first public source preview of an independent steering-wheel input and synthetic
+force-feedback research engine in C++20. It publishes the offline FFB-03 baseline as a curated tree. It adds
+release documentation, an offline CI definition, structural checks and the GPL-3.0-only license.
+
+The release contains:
+
+- an input-only DirectInput probe with a deterministic mock mode;
+- versioned contracts and schemas;
+- a Tier A synthetic solver (output `NORMALIZED`, `SYNTHETIC`, confidence `NONE`);
+- an oscillation detector and a growth monitor (mock only);
+- a simulated steering plant used as test tooling;
+- a mock output pipeline with an owner thread, timed transport, a virtual actuator, a watchdog and
+  lease expiry;
+- 57 offline CTest groups for Windows x64 MSVC (Debug, Release and ASan).
+
+The release does not contain:
+
+- physical force-feedback output;
+- torque calibration;
+- game integration;
+- vehicle physics;
+- binaries, installers or drivers.
+
+There is no previous public version. Compared with the private FFB-03 baseline, the following changed:
+publication metadata, documentation, offline checks, the license and the source of the CMake version. No
+algorithm, test registration, fixture or golden file changed.
+
+### Added
+
+- **License.** [LICENSE](LICENSE) contains the unmodified GNU General Public License version 3 text from
+  the GNU project (SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`). The README
+  and [docs/PROVENANCE.md](docs/PROVENANCE.md) state the license as `GPL-3.0-only`, version 3 only.
+- **Release identity.** `VERSION` is the single canonical version string. CMake derives its numeric project
+  version from it.
+- **Public documentation:**
+  - README, ROADMAP, CONTRIBUTING, SECURITY and CODE_OF_CONDUCT;
+  - architecture, build, testing, safety and limitations;
+  - development workflow and release process;
+  - provenance, historical references and an evidence summary;
+  - a machine-readable project status ([docs/PROJECT_STATUS.json](docs/PROJECT_STATUS.json)).
+- **Engineering changelog.** This file, with a detailed entry for every milestone from P00 onward. The
+  reusable entry template is [docs/CHANGELOG_ENTRY_TEMPLATE.md](docs/CHANGELOG_ENTRY_TEMPLATE.md).
+- **Offline checks in `scripts/public/`:**
+  - `build.ps1` builds and tests every preset, with a default test timeout and an optional image audit;
+  - `check_version.py` checks version and license consistency;
+  - `check_public_tree.py` checks repository hygiene;
+  - `source_guard.py` checks the input-only device boundary;
+  - `check_changelog.py` checks the structure of this file, with positive and negative tests in
+    `test_check_changelog.py`.
+- **Continuous integration.** Offline GitHub Actions workflows with read-only permissions and a
+  commit-pinned checkout action. A manual workflow runs the GCC supplement.
+- **Contribution templates.** Issue templates and a pull request template.
+- **Line endings.** `.gitattributes` disables line-ending conversion, so historical CRLF fixtures stay
+  byte-identical.
+
+### Changed
+
+- The CMake project version moved from the development placeholder `0.1` to `0.4.0`, now read from
+  `VERSION`. The placeholder was never released.
+- In `schemas/FFB_V2.md` and `schemas/FORMATS.md`, links to private development reports were replaced with
+  a note that the record is private.
+- The development README and `.gitignore` were replaced with versions written for the public repository.
+
+### Fixed
+
+- No product defect was fixed in this release. Code and tests are identical to the FFB-03 baseline.
+- Documentation corrections made during release preparation, before the first publication:
+  - the PUB-F02 stall count now states 1 stall in 99 ASan executions;
+  - the P01-WP01 test count is now recorded as 8 groups;
+  - the P01-WP03-R completion date is now recorded as 2026-12-13;
+  - the repository URL is now spelled `LiranOG/Rage-Dynamics`, matching the actual repository.
+
+### Removed
+
+- Not applicable to a first release.
+- The following development material is intentionally excluded from the public tree. It was not deleted
+  from the project:
+  - private reports, raw and sanitized logs, device captures and calibration profiles;
+  - local project state and internal scope documents;
+  - packaging and verification scripts that depend on private data;
+  - one tooling test.
+
+### Deprecated
+
+- None.
+
+### Security
+
+- CI uses `permissions: contents: read`, `persist-credentials: false` and a checkout action pinned to a full
+  commit SHA. It uses no secrets, no `pull_request_target` and no self-hosted runner.
+- [SECURITY.md](SECURITY.md) defines private reporting, including reports about hazards that could make a
+  device move.
+- `check_public_tree.py` rejects common secret formats, local user paths, device instance paths, email
+  addresses, unexpected GUIDs, forbidden file types and unresolved placeholders. It is a guard against
+  mistakes, not proof that no sensitive data exists.
+- No binaries are published.
+
+### Architecture, mathematics and algorithms
+
+No algorithm changed compared with the FFB-03 baseline. The implemented design is summarised here. The
+history below gives each part in detail.
+
+- **Input path (implemented; historical physical input only):**
+  - read-only DirectInput backend: non-exclusive, background;
+  - placeholder handling after acquire (DEF-01);
+  - calibration v2 with outlier rejection;
+  - asymmetric steering normalization and an event stream;
+  - an absolute QPC scheduler.
+- **Contracts (implemented; software):**
+  - canonical left-positive frame;
+  - separate `NM` and `NORMALIZED` torque domains;
+  - a 49-field telemetry registry with per-lane chronology;
+  - a single rim-angle authority;
+  - an explicit Hold path;
+  - an exact effective lease.
+- **Tier A solver (implemented; software and simulation).** Centring `−k·θ`, viscous damping `−c·ω`,
+  Coulomb friction `−f·sat(ω/ε)` and a soft-lock wall. Each term is clamped to its own budget. The budget
+  sum is at most 1, so the composed demand stays in `[−1, 1]`.
+- **Monitoring (implemented; mock):**
+  - a half-cycle oscillation detector with frozen thresholds;
+  - a three-lobe growth monitor with a speed guard;
+  - an output-eligibility allowlist.
+- **Output pipeline (implemented; mock):**
+  - the lease `L` is the minimum of all source and service expiries;
+  - the sink duration `d = q·floor((L − t − g)/q)` uses `g = 1 ms` and `q = 100 µs`;
+  - SPSC rings between producer, owner and actuator threads, plus an independent watchdog.
+
+  See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+### Interfaces and compatibility
+
+- **Supported platform.** Windows x64 with MSVC (Visual Studio 2022 toolset). CMake presets: `debug`,
+  `release`, `asan`.
+- **GCC supplement.** Builds and runs selected offline FFB test subsets. It is not a supported platform.
+- **CLI `wheel_probe`:**
+  - `--mock` modes are deterministic and touch no device;
+  - `--list` enumerates attached controllers;
+  - `--capabilities` reports one device's advertised layout;
+  - `--record`, `--calibrate` and `--migrate-to` acquire and sample a controller, non-exclusive and input
+    only.
+
+  Every mode without `--mock` requires an explicit `--supervised` assertion.
+- **Formats and schemas:**
+  - profile formats `.rdp1` and `.rdp2` (migration from v1 to v2);
+  - JSON Lines records;
+  - `schemas/ffb-frame-v2.schema.json`, `ffb-solver-v1.schema.json`, `ffb-event-v1.schema.json` and
+    `ffb-output-v1.schema.json`;
+  - the telemetry registry `schemas/telemetry-v2.csv`.
+- **Hardware.** No force-feedback device is supported. Physical input was verified historically on one
+  Thrustmaster T300 RS GT. That verification does not cover any other device.
+- **Breaking changes.** None for users, because there is no earlier release. Contributors who hold private
+  snapshots should note the new version source and the private scripts that are not in this tree.
+
+### Verification and evidence
+
+- **Local, candidate r2 (PUB-01, before the license was added):**
+  - environment: fresh extraction on the maintainer's Windows host;
+  - Debug, Release and ASan: 57/57 CTest groups each;
+  - test names and order are identical to the FFB-03 verification run;
+  - all 43 historical per-group check counts matched;
+  - binary import and symbol audit: PASS;
+  - no compiler or linker warnings under `/W4 /WX`;
+  - GCC 15.2 supplement: FFB-01/FFB-02 subsets 35/35 in O2 and in ASan+UBSan. FFB-03 groups passed in
+    O2, ASan+UBSan and TSan without sanitizer reports.
+- **Earlier failure.** Before r2, one ASan run of candidate r1 failed: the `adapter` group stalled (see
+  PUB-F02). A later passing run does not erase that failure.
+- **Final candidate.** It was rebuilt and retested from a fresh extraction with the same commands before
+  publication. A file cannot contain the results of testing itself, so those results are in the release
+  notes and the private publication record.
+- **Hosted CI.** Not run when this entry was written. Hosted results exist only after GitHub Actions runs
+  on the published commit.
+- **Physical verification.** None in this release. The historical input-only results are listed under
+  P01-WP02 and P01-WP03-R.
+
+### Performance and resource use
+
+- Release engineering added no runtime code and no new performance claim.
+- Candidate r2 CTest wall times on the maintainer host (4 parallel jobs):
+  - Debug 59.02 s;
+  - Release 17.81 s;
+  - ASan 34.33 s.
+- The host processing measurements from FFB-02 and FFB-03 are listed in those milestones. They are host
+  timings of mock software, not end-to-end or physical latency.
+
+### Safety, security and limitations
+
+- **Gate states:**
+  - G01: `PARTIAL`;
+  - calibration: `INVALID`;
+  - motor polarity: `UNKNOWN`;
+  - physical output: `PROHIBITED`;
+  - FFB-04: `NOT AUTHORIZED`;
+  - game integration: `BLOCKED`;
+  - vehicle dynamics: `DEFERRED`.
+- **Open findings carried into this release:**
+  - WP03-INPUT-01: recovered, cause unknown;
+  - WP03-R-CLUTCH-01;
+  - X-04: isolated on the new path only;
+  - X-05, X-07, X-10 and A01;
+  - the uncovered stuck-actuator failure;
+  - the 1 kHz availability limitation;
+  - PUB-F01: the historical source audit fails on the FFB-03 sources;
+  - PUB-F02: one stall in 99 MSVC ASan executions of the `adapter` group, cause unknown.
+- **Canonical register.** [docs/LIMITATIONS.md](docs/LIMITATIONS.md) is the maintained register of open
+  findings. This entry does not replace it.
+- **Safety guidance.** The safety pages give engineering guidance. They are not additional license terms
+  and do not restrict any right granted by GPL-3.0-only.
+
+### Release and distribution
+
+- **Source only.** The release is a tag plus release notes. GitHub's automatically generated source
+  archives are the only downloads. No executables, debug symbols, installers, drivers or packages are
+  published.
+- **License obligations.** If anyone later conveys binaries built from this source, GPL-3.0-only requires
+  them to provide the Corresponding Source and the license text. See
+  [docs/RELEASE_PROCESS.md](docs/RELEASE_PROCESS.md).
+- **Reproducibility.**
+  - Build commands and toolchain versions are in [docs/BUILD.md](docs/BUILD.md).
+  - MSVC images are not bit-reproducible across build directories (X-11).
+- **Checksums and links.** Digests of the GitHub-generated archives, and the release link, can be recorded
+  only after the release exists. They are not part of the tagged tree.
+
+### Work package records
+
+The work packages in this release were all completed before the first publication. Their detailed records
+are under *Pre-public development history*, below: P00 to PUB-01-PUBLISH. From the next release on, each
+accepted work package adds its record in this section, using the record template in
+[docs/CHANGELOG_ENTRY_TEMPLATE.md](docs/CHANGELOG_ENTRY_TEMPLATE.md).
+
+## Pre-public development history (internal milestones, not releases)
+
+These milestones were completed before any public release, in a private development tree. They have no
+tags and no commits, and none were reconstructed or backdated. They are listed in the order the work was
+done, oldest first, so the history can be read from inception to the first release. REF-01 ran alongside
+the end of P01-WP03.
+
+Retrospective grouping, for orientation only. The stages are not versions, and no `0.1`, `0.2` or `0.3`
+release was ever made:
+
+| Stage | Milestones | Theme |
+|---|---|---|
+| 1 | P00, P01-WP01, P01-WP02, P01-WP03, P01-WP03-R | Discovery and input foundation |
+| 2 | REF-01, FFB-01, FFB-01-AUDIT | Force-feedback research and contracts |
+| 3 | FFB-02 | Synthetic solver and stability tooling |
+| 4 | FFB-03, PUB-01, PUB-01-PUBLISH | Mock output pipeline and first publication |
+
+The `4` in `0.4.0-alpha` reflects these four stages.
+
+### P00 — Technical discovery and feasibility (2026-12-12)
+
+#### Objective and scope
+
+Before writing any code, establish what could be built lawfully and safely:
+
+- inventory the development environment and the wheel hardware;
+- check candidate game interfaces and telemetry;
+- assess force-feedback feasibility, safety requirements and licensing constraints;
+- choose the first authorized work package.
+
+Research only. No source code was written.
+
+#### Delivered work
+
+Research and design, not implementation:
+
+- **Discovery questions.** The 50 mandatory discovery questions of the project brief were answered or
+  marked unknown.
+- **Toolchain inventory:**
+  - Visual Studio Build Tools 2022 with MSVC x64 and Windows SDK 10.0.26100.0;
+  - CMake 3.31 and Ninja 1.12, bundled with Visual Studio and not on `PATH`;
+  - Python 3.11;
+  - not installed: clang-cl and the Windows debugging tools.
+- **Hardware discovery.** Read-only Plug and Play and registry metadata showed the Thrustmaster T300
+  family driver installed and the wheel disconnected. No device was opened. The driver declares a
+  1,000 µs minimum force-feedback sample period.
+- **Feasibility matrices:**
+  - telemetry capability;
+  - force-feedback effect feasibility: device-local effects (damping, friction, soft lock) are feasible
+    in principle, not run; physics-derived effects are unknown without authorized telemetry;
+  - native input capability.
+- **Integration strategy.** Five options were compared. The decision:
+  - target architecture: a standalone core plus a thin, future, per-build game adapter;
+  - immediate work: an independent hardware prototype.
+
+  The core process owns the device for input, FFB, safety and watchdog, in isolation from the game
+  process, so that a game crash cannot take the FFB owner with it.
+- **Latency framework.** Pipeline stages are classified as known or unknown. Targets, for example an FFB
+  calculation p99 below 0.5 ms, are stated as targets, not measurements.
+
+#### Interfaces, data and files
+
+None. Planning documents only. Compatibility: not applicable.
+
+#### Defects, findings and corrections
+
+Blockers:
+
+- There was no authorized game environment.
+- There was no official PC release of the target game, and no documented integration or telemetry
+  interface.
+- Unofficial compatibility layers and community script-hook frameworks were rejected as integration paths.
+  They depend on reverse-engineered interfaces or unverifiable provenance, and the layers examined expose
+  only gamepad semantics.
+
+Corrections to P00 were recorded later, in P01-WP01 and REF-01.
+
+#### Verification
+
+All 24 acceptance criteria were assessed as PASS within the authorized boundaries, with coverage
+limitations stated. Evidence class: research.
+
+#### Measurements
+
+None. No code existed.
+
+#### Safety and authorization
+
+No device was opened or acquired and no force-feedback command was sent. Nothing was installed, modified or
+injected in any game or third-party layer.
+
+#### Limitations and carried items
+
+- Native steering: blocked in the environment then available; feasibility unknown for a future authorized
+  build.
+- Physics-derived force feedback: unknown.
+- The wheel was not connected, and its firmware version was unknown.
+- License and first commit were left to the owner and resolved later in PUB-01-PUBLISH.
+- Vehicle-physics replacement was deferred.
+
+#### Gate result
+
+G00 PARTIAL:
+
+- PASS for the game-independent hardware and force-feedback track;
+- BLOCKED for game integration, so the game phases could not start.
+
+### P01-WP01 — C++20 foundation, mock backend and read-only input probe (2026-12-12)
+
+#### Objective and scope
+
+Write the first code: a Windows x64 C++20 CMake project with:
+
+- a hardware abstraction;
+- a deterministic mock backend;
+- a read-only DirectInput backend;
+- calibration and normalization;
+- timing statistics;
+- the `wheel_probe` CLI.
+
+Verify everything offline. No output path, game code, virtual controller or background service.
+
+#### Delivered work
+
+- **Hardware abstraction** (`core/hardware/backend.*`):
+  - typed status codes with an optional HRESULT;
+  - device identity, layout and slots, and a read contract;
+  - a noncopyable single-owner backend;
+  - discovery returns a capability record for each device.
+- **Lifecycle:**
+  - states: device available, opening, active, disconnected, fault and closed;
+  - one reacquire per uninterrupted loss;
+  - a pending read never publishes old values;
+  - reconnecting needs an explicit close, re-enumeration and selection;
+  - there is no hot-plug watcher.
+- **Mock backend** (`adapters/hardware/mock/`). A compiled 128-frame trace with injectable frames,
+  scripted time, error codes, presence and acquisition outcomes.
+- **DirectInput 8 backend** (`adapters/hardware/directinput/`):
+  - a metadata-only inventory and non-exclusive acquisition;
+  - bounded `DIJOYSTATE2` decoding that publishes only resolved axes, buttons and POV slots;
+  - HRESULT classification.
+- **Calibration v1 and normalization** (`core/calibration/profile.*`, `core/input/normalize.*`):
+  - steering is clamped to the measured endpoints and divided by the left or right span relative to
+    centre, so the scaling is asymmetric;
+  - an optional deadzone `d` maps `|x|` to `max(0, |x| − d)/(1 − d)`;
+  - radians use half the supplied lock-to-lock angle;
+  - pedals use `(clamped − min)/(max − min)`, optionally complemented;
+  - saturation is flagged;
+  - missing required samples invalidate the result.
+- **Timing** (`core/timing/timing.*`). A QPC clock in nanoseconds, nearest-rank quantiles (the
+  `ceil(p·n/100)`-th value) and the population standard deviation as jitter.
+- **CLI `wheel_probe`** (`apps/wheel_probe/`):
+  - options are validated before any device access;
+  - modes: inventory, deterministic mock recording, supervised recording and interactive calibration;
+  - bounded recording: a provisional 4 ms period, at most 7,500 attempts and 1–30,000 ms;
+  - output as JSON inventory and JSON Lines records.
+
+#### Interfaces, data and files
+
+- **Formats.** Five versioned formats are documented in `schemas/FORMATS.md`, including the ordered
+  `.rdp1` profile grammar and the JSON Lines records.
+- **CMake.** Presets `debug`, `release` and `asan`.
+- **Tests.** `tests/unit/tests.cpp` and `tests/integration/probe.py`.
+- **Compatibility.** This was the first code.
+
+#### Defects, findings and corrections
+
+- **Build and output.** Initial build failures and an intermittent empty redirected output under ASan
+  were corrected before acceptance. The teardown behaviour behind the empty output was not isolated. A
+  regression check of 60 redirected calibration responses was added.
+- **P00 audit.** An addendum recorded corrections to P00 without rewriting the P00 reports.
+
+#### Verification
+
+- **CTest.** Eight groups, in both preset and clean builds of Debug, Release and ASan: six runs, all exit 0:
+
+  | Group | Checks |
+  |---|---:|
+  | `calibration` | 28 |
+  | `contracts` | 35 |
+  | `mock` | 719 |
+  | `lifecycle` | 324 |
+  | `timing` | 12 |
+  | `persistence` | 11 |
+  | `directinput` | 13 |
+  | `cli` | Black box |
+
+- **Inventory.** The real inventory ran DirectInput creation and enumeration with no device attached.
+- **Not tested.** No physical layout, acquisition or state stream.
+
+#### Measurements
+
+One Release mock run: 128 attempts, all valid. Functional host timing only, in nanoseconds:
+
+| Stage | p50 | p99 | Maximum |
+|---|---:|---:|---:|
+| Backend read | 100 | 200 | — |
+| Normalization | 100 | 300 | — |
+| Processing including read and normalization | 200 | 500 | 4,200 |
+
+Serializing one batch after close took 1,127,900 ns. No physical rate or latency was measured.
+
+#### Safety and authorization
+
+- Input only. There is no output interface, effect code or motor path.
+- All output commands, including zero-force effects, are prohibited.
+- The source and dependency audit passed.
+
+#### Limitations and carried items
+
+- G01-C (physical input) was not run, because no controller was attached.
+- One controller, 8 axis slots, 128 buttons and 4 POVs.
+- No separate USB pedals.
+- Calibration takes a single sample per pose.
+- No button edge events or debounce.
+- No real-time guarantee.
+
+#### Gate result
+
+G01-A (build foundation) PASS. G01-B (mock and read-only backend) PASS. G01-C NOT_RUN. G01 PARTIAL.
+
+### P01-WP02 — Supervised physical input verification and DEF-01 (2026-12-12)
+
+#### Objective and scope
+
+Verify the read-only input path on the real wheel with the owner present: identity, axis mapping, buttons,
+calibration, normalized accuracy, timing and lifecycle. Input only; no output.
+
+#### Delivered work
+
+- **Identification and mapping.** On a Thrustmaster T300 RS GT with pedals connected through the base:
+  - steering is slot 0, accelerator slot 5, brake slot 1 and clutch slot 6;
+  - each axis was confirmed by isolated movement, with 0 counts of cross-axis deviation;
+  - both paddles, nine rim buttons and eight POV directions were verified;
+  - two advertised button slots have no physical control on this rim.
+- **DEF-01 fix.** After every Acquire, the device reports a synthetic all-midpoint state for about
+  90–250 ms. This state is now detected and treated as pending, with a bounded warm-up, instead of being
+  published as input.
+- **Calibration.** Profiles were captured, saved, reloaded and validated against live capabilities: two
+  complete runs and one partial run.
+
+#### Interfaces, data and files
+
+- Additive recording summary fields: warm-up pending reads and warm-up duration.
+- After warm-up, the first logged sequence may start at 2 (DEF-05, documented in `schemas/FORMATS.md`).
+- The `directinput` group grew from 13 to 22 checks.
+- Compatibility: additive fields only.
+
+#### Defects, findings and corrections
+
+| ID | Severity | Summary | Status at close |
+|---|---|---|---|
+| DEF-01 | Critical | The placeholder state was published as valid input after Acquire | Fixed, unit-tested and physically verified |
+| DEF-02 | Medium | Calibration lacks plausibility checks | Open (closed in P01-WP03) |
+| DEF-03 | Low | The primary read-loss result was overwritten by the reacquire result | Open (closed in P01-WP03) |
+| DEF-04 | Low | `missed_deadlines` mixed two quantities | Open (closed in P01-WP03) |
+| DEF-05 | Info | The first sequence after warm-up is 2 | Documented |
+| DEF-06 | Low | The tooling assumed PowerShell 7 | Open (closed in P01-WP03) |
+| DEF-07 | Info | The historical verifier is pinned to WP01 hashes | Open (closed in P01-WP03) |
+| DEF-08 | Info | Debug and ASan images keep unreferenced data | Accepted; Release is clean |
+| DEF-09 | Low | No automated test of the DirectInput backend | Open (closed in P01-WP03) |
+| DEF-10 | Info | A genuine all-midpoint state would be held as pending | Accepted, bounded |
+| DEF-11 | Info | The removal window is unobservable | Limitation |
+
+One unexplained clutch step from 34,888 to 0 occurred in a single poll, in 1 of about 11 presses.
+
+#### Verification
+
+- **CTest.** 8/8 in Debug, Release and ASan, before and after the fix, in fresh and clean directories, with
+  no warnings.
+- **Lifecycle.** 44 of 44 physical recordings closed normally. 20 rapid open and close cycles.
+- **Accuracy.** Steering −1 to +1 and pedals 0 to 1. Saturation occurred only beyond the calibrated bounds.
+  0 invalid inputs.
+
+#### Measurements
+
+Physical input, nominal 4 ms period, one host:
+
+- 58,000 attempts in 10 sessions;
+- poll interval p50 4.076 ms, p99 5.065 ms;
+- read p99 9 µs;
+- 0 missed slots and 0 failed reads.
+
+Calibration repeatability:
+
+- centre spread 123 counts;
+- left endpoint spread 170 counts, right 48;
+- pedals exact;
+- pose noise at most 2 counts.
+
+#### Safety and authorization
+
+- The owner was present.
+- Access was non-exclusive only, and an input-only source and binary audit was run.
+- The only wheel motion was the vendor's own startup calibration on a supervised USB replug, with no
+  project process running.
+
+#### Limitations and carried items
+
+- The 1080° rotation is owner-stated, not measured.
+- The firmware version is unknown.
+- Buttons and diagonals were verified with one press each.
+- Access-loss and hour-scale tests were not run.
+- There is no reference instrument for angular accuracy.
+- The USB report rate and end-to-end latency are unknown.
+- Force-feedback output is not implemented and is prohibited.
+
+#### Gate result
+
+G01-C PASS (input only). G01-A and G01-B re-established PASS. G01 PARTIAL, because physical
+force-feedback output is unimplemented and needs separate authorization.
+
+### P01-WP03 — Input hardening, calibration v2, events, scheduler and mock torque supervisor (2026-12-12)
+
+#### Objective and scope
+
+Harden the input probe by closing the WP02 defects. Add:
+
+- multi-sample calibration with validation and migration;
+- button and POV edge events;
+- a paced scheduler with benchmarks;
+- a memory-only torque safety supervisor.
+
+Then attempt the physical benchmark. Input only; no output.
+
+#### Delivered work
+
+- **Defect closure:**
+  - DEF-02, plausibility checks: distinct slots, advertised bounds, a span of at least 50 % on each axis,
+    and a steering centre at 40–60 % of the span;
+  - DEF-03: primary and recovery diagnostics are kept;
+  - DEF-04: wake lateness, skipped slots, completion misses and the unpolled tail are counted separately,
+    and attempts + skips + tail = scheduled capacity;
+  - DEF-06: Windows PowerShell 5.1 support and UTF-8 logs;
+  - DEF-07: historical checks are selected by revision;
+  - DEF-09: a scripted InputDevice drives the real `DirectInputBackend` in tests;
+  - DEF-10, bounded: legitimate repeated midpoint states after initialization are accepted (tested with
+    600), while 501 consecutive ambiguous pending returns, or 1.5 s after acquire, are rejected.
+- **Calibration v2 (`.rdp2`, `core/calibration/pose.cpp`).** For each pose the probe:
+  - opens the device fresh;
+  - samples at 250 Hz over a 100 ms window (configurable 40–2,000 ms);
+  - needs at least 20 samples (configurable 5 to the slot count), with an 80 % retention floor;
+  - rejects outliers beyond `max(2 counts, 0.1 % of span, 4.5 × MAD)`;
+  - requires peak-to-peak stability of at most 0.2 % of span;
+  - takes the median of the retained values.
+
+  A quality record is stored. Profiles migrate from v1 with explicit confirmation and no-replace writes.
+- **Input events** (`core/input/events.*`):
+  - button and POV edges are emitted in slot order;
+  - paddles are relabelled;
+  - a baseline is taken without edges whenever input becomes available;
+  - ordinary buttons have an optional 0–100 ms debounce; paddles and POV are immediate.
+- **Scheduler** (`core/timing/scheduler.*`):
+  - an absolute QPC grid with 4, 2 and 1 ms periods;
+  - the latest due slot is claimed, with no catch-up burst;
+  - two waiting methods: `sleep_for` and a high-resolution waitable timer;
+  - per-process CPU and cycle counters;
+  - no global timer, priority or affinity change.
+- **Torque supervisor v1** (`core/safety/supervisor.*`, memory only, not linked into `wheel_probe`):
+  - TorqueCommand v1: a validity flag, a strictly increasing sequence, a nondecreasing issue time, a
+    lifetime and a signed finite N·m value, where positive means simulated rightward torque;
+  - states: idle, armed, active, a latched zero fault, explicit re-arm and terminal shutdown;
+  - simulation policy: ±1 N·m, 100 N·m/s slew, 20 ms heartbeat, telemetry age below 30 ms and lifetime in
+    `(0, 25 ms]`.
+
+#### Interfaces, data and files
+
+- **Profiles.** Profile format v2 (`.rdp2`) with migration from v1 (`--migrate-to`).
+- **New CLI options:**
+  - paced recording and simulation: `--hz`, `--timer`, `--still`;
+  - debounce: `--debounce-ms`;
+  - calibration windows: `--window-ms`, `--min-samples`;
+  - scheduler counters in the recording summaries.
+- **CTest.** Ten groups added, for 18 in total:
+  - `adapter`, `poses`, `guided`, `events`, `scheduler`;
+  - `safety_limits`, `safety_faults`, `safety_lifetime`, `safety_stress`;
+  - `wp03_cli`.
+- **Compatibility.** Version 1 profiles stay readable and can be migrated.
+
+#### Defects, findings and corrections
+
+- **WP03-INPUT-01** (opened).
+  - The device identity matched, but four initialization attempts timed out without valid input.
+  - A WP02 control binary and one delayed read also produced no valid input.
+  - All 18 planned physical benchmark cells were not run.
+  - There was no fallback to midpoint samples.
+- **Tooling.**
+  - The verifier lost inherited Git settings after the Visual Studio environment import, and it unpacked
+    a subcommand as letters. Both were fixed.
+  - A wrapper quoting error was found and superseded.
+  - A test was split to check refusal to overwrite separately from cancellation.
+
+#### Verification
+
+- **CTest.** 18/18 in fresh Debug, Release and ASan builds. All 17 compile commands were checked for C++20,
+  `/W4 /WX /EHsc /permissive-`.
+- **Redirected responses.** 60/60.
+- **Events.** 54 assertions.
+- **Event replay.** Replaying 61,250 samples from twelve WP02 captures matched independent differences:
+  - 39 presses and 39 releases;
+  - 20 left and 10 right paddle presses;
+  - 26 POV transitions.
+- **Safety groups:**
+
+  | Group | Checks |
+  |---|---:|
+  | `safety_limits` | 12 |
+  | `safety_faults` | 98 |
+  | `safety_lifetime` | 89 |
+  | `safety_stress` | 201,002 (100,000 signed changes, 1,000 emergency stops) |
+
+- **Limits trace.** +9 N·m requested at 105 ms and 115 ms produced +0.5 and then +1 N·m. Reversing to
+  −9 N·m at 116 ms produced +0.9 and then −1 N·m at 135 ms.
+
+#### Measurements
+
+Release mock scheduler comparison. Software, one host, three 4 s trials per condition, medians.
+
+| Rate | Waiting method | Achieved | Interval p99 | Wake p99 | Skips | Completion misses |
+|---|---|---:|---:|---:|---:|---:|
+| 250 Hz | High-resolution timer | 249.990 Hz | 4.493 ms | 0.698 ms | 0 | 0 |
+| 500 Hz | High-resolution timer | 499.970 Hz | 2.369 ms | 0.613 ms | 0 | 0 |
+| 1,000 Hz | High-resolution timer | 999.445 Hz | 1.426 ms | 0.730 ms | 14 | 1 |
+| 1,000 Hz | `sleep_for` | 660.956 Hz | 2.151 ms | 1.954 ms | 8,153 | 45 |
+
+CPU use was 0.26–0.91 % of one core. The 250 Hz high-resolution timer was kept as the provisional default.
+
+#### Safety and authorization
+
+- The supervisor is mock only. It earns no hardware safety credit.
+- It runs only when serviced through its API. There is no autonomous watchdog thread.
+- The emergency signal is simulated.
+- Physical output remains prohibited.
+
+#### Limitations and carried items
+
+- WP03-INPUT-01 blocked live use at the end of this milestone.
+- There is no hard deadline guarantee, and skips appear at 1,000 Hz.
+- The supervisor has no physical stop path.
+
+#### Gate result
+
+| Gate | Result |
+|---|---|
+| Input defect closure | PARTIAL |
+| Calibration robustness | PASS, software |
+| Events | PASS, software |
+| Scheduler | PASS with observed limits |
+| Physical benchmarking | FAIL at initialization |
+| Mock FFB safety | PASS, mock only |
+| Build and regression | PASS |
+
+P01-WP03 PARTIAL. G01 PARTIAL.
+
+### REF-01 — Reference research and independent force-feedback solver design (2026-12-12)
+
+#### Objective and scope
+
+Research only. Study a publicly visible third-party force-feedback implementation and the primary
+literature, then derive an independent force-feedback design for this project. The reference was
+GTAVManualTransmission by ikt32, pinned at commit `74019c83`. It has no identified license, so it was
+treated as all rights reserved and read only. Implementation authorization: none.
+
+#### Delivered work
+
+Research and design, not implementation:
+
+- **Reference analysis.** Architecture and data flow, hardware interface (DirectInput effects), and safety
+  and failure analysis. The reference has no physical torque unit and works in effect units. Its "damper"
+  is a friction effect. It has no dedicated safety layer.
+- **Mathematical analysis:**
+  - slip angle, longitudinal slip and lateral tyre force;
+  - self-aligning torque, including pneumatic-trail collapse: in the brush-model shape
+    `|F_y| = μF_z[1 − (1 − x)³]`, the aligning moment peaks at `x = 1/4`;
+  - load transfer, steering geometry and trail;
+  - low-speed behaviour and contact loss;
+  - damping, friction, soft lock, clipping, lookup tables and gain scaling.
+- **Independent solver specification:**
+  - sign and frame conventions;
+  - Tier A: synthetic centring, viscous damping, Coulomb friction and a soft lock, all `NORMALIZED`,
+    `SYNTHETIC`, confidence `NONE`;
+  - Tier B: a single-track estimate `F_yf = (m·b·a_y + I_z·ṙ)/L` with a relaxation-length slip filter,
+    normalized unless every parameter is profile-backed;
+  - Tier C: native torque (C1) or a per-wheel estimate (C2);
+  - a component catalogue, a parameter provenance policy and the rule "never substitute zero for an
+    unknown".
+- **Telemetry and planning documents:**
+  - a telemetry requirement registry of 49 fields, TEL-01 to TEL-49;
+  - an effect feasibility matrix and a real-time architecture;
+  - a validation and benchmark plan.
+- **Proposed roadmap FFB-01 to FFB-09.** Contracts, Tier A with replay and simulation, output backend
+  (mock), no-torque bench, low-gain bring-up, characterization, synthetic Tier B, game adapter (blocked)
+  and live Tier B/C (blocked). Later milestones refined this plan. For example, FFB-03 implemented a
+  mock-only output pipeline and no DirectInput output backend.
+
+#### Interfaces, data and files
+
+None. Design only. The design later shaped `core/ffb/` and `schemas/telemetry-v2.csv`.
+
+#### Defects, findings and corrections
+
+A P00 statement about the reference repository's release tags was corrected. The P00 reports were not
+rewritten.
+
+#### Verification
+
+Research. Every statement is classified as source-verified, documented, inferred, proposed or unknown, with
+an evidence register. No code tests.
+
+#### Measurements
+
+None.
+
+#### Safety and authorization
+
+- No implementation and no physical output.
+- The reference was read only. According to the development record, no code, text or assets were copied.
+- PUB-01 later scanned the public tree for identifiers specific to the reference and found none.
+- A full textual similarity comparison has not been run.
+
+#### Limitations and carried items
+
+- The design values are proposals and have not been validated.
+- Physics tiers need authorized telemetry.
+- Game-dependent steps are blocked.
+
+#### Gate result
+
+Research complete. No gate changed. G01 PARTIAL.
+
+### P01-WP03-R — Input recovery, physical revalidation and FFB-01 specification (2026-12-13)
+
+#### Objective and scope
+
+Diagnose WP03-INPUT-01 and recover physical input. Revalidate calibration v2 and the scheduler matrix on
+the wheel. Reconcile the REF-01 research with the input work and specify FFB-01. Input only.
+
+#### Delivered work
+
+- **Diagnostic tools.** Independent DirectInput and Raw Input observers, a scripted trial runner and a
+  supervised lab procedure. These tools are private and not published.
+- **Root-cause investigation, before reconnect:**
+  - every call succeeded, from device creation through Acquire;
+  - all 1,127 Poll calls returned `DI_NOEFFECT`;
+  - every state read was the all-midpoint placeholder;
+  - an independent Raw Input observer received zero target messages over 6.000 s.
+- **Root-cause investigation, after one owner-authorized USB reconnect:**
+  - the placeholder cleared after three ambiguous reads, 14.136 ms after acquisition;
+  - the time from identification to capabilities fell from 2,627.432 ms to 305.664 ms, a single
+    comparison.
+
+  Input was recovered operationally. The initiating cause was not isolated.
+- **No production code correction was justified.** The post-Acquire guard was kept: 501 pending returns or
+  1.5 s. No synthetic fallback, added delay or pedal filter.
+- **REF-01 reconciliation.** Eight design decisions. Traceability for 12 hardware and 16 safety
+  requirements. The FFB-01 implementation specification.
+
+#### Interfaces, data and files
+
+No interface changed. Compatibility: unchanged.
+
+#### Defects, findings and corrections
+
+- **WP03-INPUT-01.** Recovered; cause unknown.
+- **WP03-R-CLUTCH-01** (opened).
+  - The 25 lab recordings contain 126,652 consecutive pairs and 73 clutch transitions from nonzero to zero.
+  - Two transitions exceeded the 16,384-count analysis flag: 37,008 to 0 and 35,402 to 0, each within one
+    3.6–4.2 ms interval.
+  - Both were the first zero transition of their recording.
+  - There was no concurrent skip, miss or error.
+  - This is similar to the P01-WP02 observation of 34,888 to 0. No smoothing was applied.
+- **Lab tooling defect.** The validator compared a combined key with a bare name and wrongly expected
+  inverted steering. It was fixed and tested, and all evidence was preserved.
+
+#### Verification
+
+- **CTest.** 18/18 in all three presets. The `adapter` group covers 1,633 checks.
+- **Replay.** Two native captures were replayed through an injected device without opening hardware.
+- **Supervised physical input tests:**
+
+  | Test | Samples | Result |
+  |---|---:|---|
+  | Steering | 1,750 | Slot 0 span 39,741 counts |
+  | Accelerator | 1,500 | Full range on slot 5 |
+  | Clutch | 3,000 | — |
+  | Pedal overlap | 2,000 | — |
+  | Edge events | 3,000 rows | All 12 edges matched the raw transitions |
+  | Normalization | 3,000 | — |
+
+- **Totals.** 25 lab recordings with 126,677 valid samples and no failed reads.
+- **Recomputation.** An independent recomputation over 120,427 normalized samples agreed within 1e−12.
+
+#### Measurements
+
+Physical input, one host, high-resolution waitable timer, absolute QPC grid.
+
+- **Scheduler matrix.** 18 sessions of 10 s (three repeats per rate, still and active), 104,927 valid
+  samples out of 105,000 slots:
+
+  | Rate | Skips | Completion misses | Interval p99 | Notes |
+  |---|---:|---:|---|---|
+  | 250 Hz | 0 | 0 | about 4.499 ms | Read p99 11.5 µs |
+  | 500 Hz | 4 | 0 | 2.425–2.443 ms | — |
+  | 1,000 Hz | 69 | 4 | 1.447–1.456 ms | — |
+
+  Process cycles were 20.51, 29.21 and 42.14 million per second at 250, 500 and 1,000 Hz.
+- **Calibration v2.** Two nine-pose captures. Every one of the 18 poses retained 60/60 observations with
+  zero outliers. Steering centre 32,734 versus 33,047 counts, a difference of 313 counts or 0.478 % of span.
+- **Stationary.** A 30 s run at 250 Hz gave 7,500 samples with unchanged axes and no errors.
+
+#### Safety and authorization
+
+- Owner confirmation was recorded for each launch, pose and save.
+- Access was non-exclusive and input only.
+- There was exactly one owner-authorized reconnect.
+- No motor output, exclusive mode, game work or physics work.
+
+#### Limitations and carried items
+
+- The initiating cause of WP03-INPUT-01 is unknown and may recur.
+- The clutch discontinuities are unexplained.
+- Rotation and absolute angle accuracy are unverified.
+- Longer soak tests were not run.
+- No claim is made about USB report rate or end-to-end latency.
+- 250 Hz with the high-resolution timer stays the default.
+
+#### Gate result
+
+| Gate | Result |
+|---|---|
+| Root cause | PARTIAL |
+| Physical input recovery | PASS for the observed sessions |
+| Calibration v2 | PASS for two captures |
+| Physical scheduler | PASS with measured skips |
+| Input stability | PARTIAL |
+| Automated regression | PASS |
+| REF-01 reconciliation | PASS (design) |
+| FFB-01 specification | Ready for review |
+
+P01-WP03 and P01-WP03-R remain PARTIAL. G01 PARTIAL.
+
+### FFB-01 — Versioned offline force-feedback contracts (2026-12-13)
+
+#### Objective and scope
+
+Implement the offline contracts specified in REF-01 and P01-WP03-R: coordinates, torque domains, the
+telemetry registry and validation, configuration, component composition and a serviced mock session.
+Contracts only: no solver, no device output.
+
+#### Delivered work
+
+- **`rd_ffb` library.** An isolated C++20 static library in `core/ffb/`: `contracts`, `telemetry`,
+  `configuration`, `mock` and `serialization`.
+- **Coordinate contract.**
+  - internal frame: X forward, Y left, Z up;
+  - steering, rim angle and velocity, yaw and rim torque are left positive;
+  - the input calibration output is right positive and is negated exactly once;
+  - `bridgeToV1Mock` is the only boundary back to the P01-WP03 supervisor. It accepts NM only and rechecks
+    the lease.
+- **Torque domains.**
+  - `Amount<NM>` and `Amount<NORMALIZED>` require explicit construction;
+  - wire tags must match the active variant;
+  - normalized values are restricted to `[−1, 1]`;
+  - no operator crosses domains;
+  - source labels are `SYNTHETIC`, `ESTIMATED_MODEL` and `MEASURED`.
+- **Telemetry registry v2.**
+  - 49 fields aligned with the REF-01 identifiers, with units, layouts and canonical signs;
+  - 49 × 4 fixed sample slots with presence and validity masks;
+  - per-lane times and an explicit age policy;
+  - "unsupported", "unknown" and "temporarily unavailable" are distinct;
+  - zeros are never inferred.
+- **Configuration v2.**
+  - the loader is strict, with typed `config.*` errors and no defaults;
+  - a reload needs a higher revision and an explicit re-arm;
+  - an invalid reload locks the session.
+- **Composition.**
+  - one to eight supplied components;
+  - inclusion and exclusion masks, with no double counting;
+  - native measured torque is accepted for the steering column only;
+  - deterministic summation in ascending component ID, with overflow checks.
+- **Serviced mock session.**
+  - states: idle, arm, armed at zero, active;
+  - the envelope multiplies demand by the mix and user gains, clamps it to the cap and limits it by
+    slew × elapsed ns;
+  - faults bypass gain and slew, request zero immediately and latch;
+  - emergency has priority;
+  - recovery is explicit and needs a higher epoch.
+
+  `TorqueCalibration` exists only in an empty, invalid form.
+
+#### Interfaces, data and files
+
+- **Schemas:** `schemas/FFB_V2.md`, `schemas/telemetry-v2.csv` and `schemas/ffb-frame-v2.schema.json`.
+- **Fixtures:** `tests/fixtures/mock-nm.cfg`, `mock-normalized.cfg`, `commands.txt` and `expected.golden`.
+- **Tests:** `tests/unit/ffb.cpp`.
+- **CTest.** Ten groups registered as #1–#10: `ffb_contracts`, `ffb_telemetry`, `ffb_dependencies`,
+  `ffb_composition`, `ffb_config`, `ffb_timing`, `ffb_safety`, `ffb_mutations`, `ffb_property`,
+  `ffb_replay`.
+- **Compatibility.** The 18 earlier groups and their files are intact. The input application keeps its
+  original link graph.
+
+#### Defects, findings and corrections
+
+Development runs exposed four issues, all preserved in the record:
+
+- a compile error in an unfinished test file;
+- a 27/28 run caused by a test that did not distinguish two bounds: `2^64` is out of range for
+  `uint64`, but it is a legal `double` under the documented parser bound. The test now distinguishes them;
+- an audit false positive on an identifier substring;
+- an unexpected runtime import.
+
+The final run superseded them. No historical test was removed.
+
+#### Verification
+
+- **CTest.** 28/28 in all three presets: Debug 6.62 s, Release 5.81 s, ASan 7.93 s.
+- **Nonfinite mutations (U-03).** 312 per configuration: 104 floating scalar coordinates, each with NaN,
+  +∞ and −∞. Every mutation ends in a fault, an invalid lease and immediate zero.
+- **Property test (U-05).**
+  - inputs: LCG `x ← 1664525x + 1013904223 mod 2^32`, 4,096 samples per cell at 250, 500 and 1,000 Hz in
+    both domains;
+  - 24,576 healthy samples per configuration, 0 bound violations;
+  - `|Δ| ≤ rate × Δt + 1e−12`;
+  - 98,354 assertions in total.
+- **Configuration (U-08).** `ffb_config` passed 732 checks.
+- **Golden replay.** Byte-identical. The `expected.golden` SHA-256 starts `94eaad32`.
+- **Rebuild.** A sanitized re-extraction rebuilt 28/28.
+- **Traceability.** Of the 28 reconciled records: 2 implemented offline, 3 mock-verified, 13 partial,
+  7 blocked, 2 planned and 1 not run.
+
+#### Measurements
+
+Not applicable. Suite durations only; no latency claim.
+
+#### Safety and authorization
+
+- **Isolation.** The library links no device adapter. This was verified on the CMake graph, the generated
+  edges, the release image and symbols.
+- **Session.** Single caller, with no thread and no watchdog.
+- **Hardware output.** Prohibited.
+
+#### Limitations and carried items
+
+No solver and no independent watchdog. NM has no device rating. Calibration exists only as an empty,
+invalid record. Carried: WP03-INPUT-01 and WP03-R-CLUTCH-01.
+
+#### Gate result
+
+FFB01-G01 to G06 PASS for the scoped offline contracts. An independent review had not run yet;
+FFB-01-AUDIT followed. G01 PARTIAL.
+
+### FFB-01-AUDIT — Independent contract audit and remediation (2026-12-13)
+
+#### Objective and scope
+
+Independently reproduce FFB-01 and audit its sources, safety logic and schemas. Close the confirmed
+contract defects before any solver work. Define source authority and multi-rate semantics for FFB-02.
+
+#### Delivered work
+
+- **Failing-first probes.** `tests/audit/ffb_probes.cpp` reproduced 8 contract violations on MSVC and GCC
+  before any source edit.
+- **A01, single rim authority.** InputFrame is the only source of rim angle and velocity. TEL-01 and TEL-02
+  are echoes. An echo must not be newer than the input and must be bit-identical at the matching time.
+  Coherence faults use `reference`.
+- **A01-S.** Sign agreement between steering and rim angle is enforced.
+- **A01-Y.** Yaw comes only from TEL-06. Tier A uses no yaw.
+- **A02, per-lane chronology per epoch.** The session rejects older records, same-time altered records and
+  same-time transitions from invalid to valid.
+- **A03, explicit Hold path.** The additive `MockSession::submit(..., Hold{input, telemetry}, ...)` was
+  added. A held record must equal the accepted one and keeps its original age. The strict six-argument
+  `submit` is unchanged.
+- **Effective lease.** `validUntil()` returns the exact effective lease.
+- **A04, portability.** Fixtures are read in binary. CRLF pairs map to LF only at the comparison boundary.
+  The golden bytes are unchanged.
+- **X-01 to X-03.**
+  - X-01: Tier A must be `SYNTHETIC` with confidence `NONE`.
+  - X-02: native rack force is rejected; only column N·m binds.
+  - X-03: variant access is checked.
+- **Requirements for FFB-02.** The multi-rate contract and the budget design were defined (X-08, X-09).
+
+#### Interfaces, data and files
+
+- **Additive API only:**
+  - the Hold overload of `submit`, `validUntil` and per-lane chronology;
+  - an amendments section in `schemas/FFB_V2.md`.
+- **CTest.** Eight entries appended as #29–#36: `ffb_authority`, `ffb_chronology`, `ffb_multirate`,
+  `ffb_portability`, `ffb_closure`, `ffb_records`, `ffb_schema`, `ffb_probes`.
+- **Files.** `tests/integration/ffb_schema.py` and `tests/audit/ffb_probes.cpp`.
+- **Size.** The `core/ffb` library grew by 173 lines and lost 29.
+- **Compatibility.** Schema 2, all enumerations and wire tags, every fixture and the golden file are
+  byte-identical to FFB-01. No migration.
+
+#### Defects, findings and corrections
+
+Nineteen findings, from `FFB-01-AUDIT/03`:
+
+| Status | IDs |
+|---|---|
+| Closed | A01, A02 and A03 (high); A01-S, X-01 and X-02 (medium); A04 and X-03 (low) |
+| Gated | A01-Y (yaw rule, medium) and X-04 (v1 bridge lifetime, medium), deferred to later milestones; X-08 (medium) and X-09 (low), the FFB-02 entry requirements |
+| Open and documented | All low: X-05 (reload diagnostics), X-06 (pre-epoch faults not serializable), X-07 (mock acknowledgement after reload), X-10 (subnormal time steps accepted) |
+| Documented | X-11 (MSVC images not bit-reproducible across build directories) and X-12 (unbounded diagnostic counters) |
+| Workaround | ENV-01: the redirected-output check fails where the environment sets `NoDefaultCurrentDirectoryInExePath`; an absolute-path variant is used |
+
+#### Verification
+
+- **CTest.** 36/36 in all three presets: Debug 23.87 s, Release 7.07 s, ASan 14.99 s with no ASan report.
+  The 28 historical entries had identical check counts before and after.
+- **Probes.** 0 violations on MSVC O2 after the changes. Before the changes, the violations had been
+  reproduced on MSVC and GCC.
+- **Multi-rate.** `ffb_multirate` ran 228 runs against an independent reference model.
+- **Audits and replay.**
+  - source and binary audit: 38 units, 0 failures;
+  - the WP03-R captures were replayed through an injected device;
+  - redirected CLI 60/60.
+- **Supplement.** GCC 15.2 portable runs.
+
+#### Measurements
+
+Not applicable. No performance claim.
+
+#### Safety and authorization
+
+Changes only add rejections or new API. There is no device path and no physical output.
+
+#### Limitations and carried items
+
+- Gated: A01-Y, X-04, X-08 and X-09.
+- Open: X-05, X-06, X-07 and X-10.
+- There is no independent watchdog.
+- Carried: WP03-INPUT-01 and WP03-R-CLUTCH-01.
+
+#### Gate result
+
+FFB-01-AUDIT PASS: offline contracts, independent review. FFB-02 was ready, offline only. G01 PARTIAL.
+
+### FFB-02 — Tier A synthetic solver, virtual plant and oscillation detector (2026-12-13)
+
+#### Objective and scope
+
+Implement the Tier A synthetic solver and close X-08 (normalized budgets) and X-09 (normalized Tier A
+output). Then:
+
+- verify multi-rate replay;
+- build a virtual plant and run a stability sweep;
+- select oscillation-detector thresholds under pre-registration and validate them once on held-out cases;
+- inject mock faults;
+- measure host performance.
+
+Offline only.
+
+#### Delivered work
+
+- **Tier A solver** (`core/ffb/solver.*`, `schemas/FFB_SOLVER_V1.md`). Inputs:
+  - rim angle `θ` (rad) and velocity `ω` (rad/s), read only from the accepted InputFrame (A01);
+  - half range `R = TEL-03 / 2`.
+
+  Terms, each independently enabled:
+
+  | Term | Formula | Units and property |
+  |---|---|---|
+  | Centring | `τ_c = −k·θ` | `k` in 1/rad |
+  | Damping | `τ_d = −c·ω` | `c` in s/rad; dissipative: `τ_d·ω = −c·ω² ≤ 0` |
+  | Friction | `τ_f = −f·sat(ω/ε)` | `sat` clamps to `[−1, 1]`; continuous through zero; `τ_f·ω ≤ 0` |
+  | Soft lock | with `p = |θ| − θ_L` and `s = sign(θ)`: `τ_l = −s·(k_w·p + c_w·min(1, p/p_r)·max(0, s·ω))` for `p > 0` | Outward-only damping that ramps in over `p_r`, continuous at engagement |
+
+  Further properties:
+  - when the wall is enabled, `θ_L < R` is required;
+  - every term is exactly odd under mirroring in IEEE arithmetic;
+  - zeros are written as `+0`;
+  - no transcendental function is used.
+- **Budgets (X-08).** Each term is clamped to its own budget `b_k ∈ [0, 1]`. The configuration is
+  rejected at load unless `((b3 + b4) + b5) + b6 ≤ 1` in binary64. This guarantees that every partial sum
+  of the limited terms lies in `[−1, 1]`. Raw, limited, clip amount, flag and budget are recorded for each
+  term.
+- **Output labels (X-09).** Every Tier A output is `NORMALIZED`, `SYNTHETIC`, confidence `NONE`. `NM` is
+  rejected at configuration load and at session creation.
+- **Fixture coefficients** (`tests/fixtures/ffb02/solver.cfg`, test values only):
+  - `k = 0.5/rad` (budget 0.4);
+  - `c = 0.1 s/rad` (budget 0.3);
+  - `f = 0.03` with `ε = 0.5 rad/s` (budget 0.1);
+  - `θ_L = 2.5 rad`, `k_w = 2/rad`, `c_w = 0.1 s/rad`, `p_r = 0.05 rad` (budget 0.2).
+
+  The coefficients are speed-independent.
+- **Virtual plant** (`tests/sim/loop.*`, test tooling only):
+  - equation: `J·θ̈ = τ_a + τ_h − b·ω − F_c·sat(ω/ε_p)` with an inelastic end stop;
+  - a 1 ms first-order actuator lag toward `G·u(t − D)`;
+  - semi-implicit Euler at `h = 100 µs`, checked at 25 µs.
+
+  Producers and consumers ran on one virtual clock:
+  - sink at 1 kHz with ±5 % jitter;
+  - watchdog at 500 Hz;
+  - input at 500 Hz;
+  - telemetry at 120 Hz.
+- **Oscillation detector** (`core/ffb/detector.*`):
+  - half-cycles are tracked with hysteresis in a 16-entry ring;
+  - it trips when the last N half-cycles fit the window, every peak reaches the amplitude floor and no peak
+    falls below the ratio times its predecessor;
+  - a gap of more than 50 ms clears the history;
+  - a trip latches and requests zero immediately (fault 32).
+
+  Frozen thresholds: band 0.1 rad/s, amplitude 0.5 rad/s, ratio 0.8, 4 half-cycles, window 400 ms, maximum
+  gap 50 ms.
+- **Pre-registration.** Test definitions were frozen first. The detector thresholds were frozen second,
+  before the single held-out run.
+
+#### Interfaces, data and files
+
+- **Schemas and fixtures:**
+  - `schemas/ffb-solver-v1.schema.json` and `schemas/ffb-event-v1.schema.json`, where SessionEvent v1
+    records rejected arms;
+  - fixtures in `tests/fixtures/ffb02/`.
+- **Tests and benchmark:** `tests/unit/ffb_solver.cpp`, `tests/bench/ffb_bench.cpp` and
+  `scripts/ffb02_portable.sh`.
+- **CTest.** Thirteen groups appended as #37–#49: `ffb02_config`, `ffb02_terms`, `ffb02_budget`,
+  `ffb02_session`, `ffb02_multirate`, `ffb02_replay`, `ffb02_convergence`, `ffb02_sweep`,
+  `ffb02_definition`, `ffb02_heldout`, `ffb02_faults`, `ffb02_schema`, `ffb02_performance`.
+- **Compatibility.** Historical NM mock fixtures and the schema-2 records are unchanged.
+
+#### Defects, findings and corrections
+
+- **K-1, the most important open issue.** With zero damping, the virtual plant grows at about 1–1.5 Hz up to
+  the end stop, and the frozen detector does not trip. The registered rule labels these cases
+  INCONCLUSIVE, so they are outside the zero-miss claim. This became an FFB-03 entry gate.
+- **Deviations after the freeze.** None of them moved a criterion or relabelled a case.
+  - D-1: a registered assertion expected `0.7999999999999999` for a budget sum whose correct binary64
+    value is `0.7`. The test arithmetic was corrected and all registered groups were rerun.
+  - D-2: a registered stall window ended exactly at the end of the scenario. It was extended, with the
+    criterion unchanged.
+  - D-3: an exploratory group was added after the held-out run. It is not a criterion.
+
+  The failing logs were kept.
+- **Other open items:**
+  - a dead sink cannot write zero;
+  - there is a single caller and no real watchdog;
+  - X-04: the v1 bridge does not carry the effective lease;
+  - only five divergent cases constrained the threshold choice;
+  - the benign hand inputs are synthetic sinusoids.
+
+#### Verification
+
+- **Tier A terms.** `ffb02_terms`: 8,466 checks covering analytic values, mirror oddness, dissipation and
+  continuity.
+- **Budgets.**
+  - A 100,000-sample property test produced 0 aggregate faults.
+  - 1,236 checked plant runs produced 0 aggregate faults.
+- **Multi-rate replay.**
+  - 294 runs: sources at 30/60/120/240 Hz, solver at 250/500/1,000 Hz, with jitter, drops and frozen
+    sources;
+  - 23 expected faults, 64,813 held sources and 320,819 checks;
+  - no lease extension;
+  - the golden replay is byte-identical across MSVC Debug, Release and ASan and GCC.
+- **Plant convergence.**
+  - observed order 1.000, with errors from 3.05e−4 down to 1.91e−5 rad;
+  - energy drift within the `2·h·ω_n` bound;
+  - 0 numerical artifacts in 404 sweep cases.
+- **Stability sweep (192 core cases).** 144 STABLE, 5 UNSTABLE and 43 INCONCLUSIVE.
+- **Detector, definition set (214 cases).** The registered rule selected the thresholds with 0 misses and
+  0 false trips, at a median latency of 0.80 s.
+- **Detector, held-out set (212 cases, run once).**
+  - 11/11 divergent cases detected, 0 missed;
+  - 0 false trips on 149 STABLE cases, including benign hand input and noise;
+  - latency 0.36 s minimum, 0.72 s median, 2.40 s maximum;
+  - 52 INCONCLUSIVE cases, 13 of which tripped;
+  - GCC 15.2 reproduced identical counts.
+- **Mock faults F0–F8.**
+  - The sink refuses exactly at `validUntil` while the solver is stalled.
+  - Zero is immediate and latched, with no automatic re-arm.
+- **Regression.** 49/49 in Debug, Release and ASan. The 36 historical entries kept their order and check
+  counts. GCC 15.2: 35/35 twice, with 0 warnings.
+
+#### Measurements
+
+Release host, 200,000 iterations after a 20,000-iteration warm-up. Host processing only; not end-to-end
+latency.
+
+| Operation | p50 | p99 | Maximum | Mean |
+|---|---:|---:|---:|---:|
+| Solver term evaluation | — | — | — | 31.8 ns |
+| Detector observe | — | — | — | 20.6 ns |
+| Watchdog tick | 0.4 µs | — | — | — |
+| Solver step with candidate and session submission | 1.4 µs | 1.5 µs | 218.9 µs | — |
+
+There were 0 allocations after warm-up.
+
+#### Safety and authorization
+
+- Offline only.
+- No device, DirectInput output, HID, effect, motor, process or game path exists in any new target. Link
+  edges and imports were verified in three builds.
+- Simulation results are not gains, caps or safe ranges.
+
+#### Limitations and carried items
+
+- K-1;
+- the dead-sink limitation;
+- the single-caller schedule;
+- X-04;
+- the A01 residual;
+- performance figures specific to this host;
+- the carried items WP03-INPUT-01 and WP03-R-CLUTCH-01.
+
+#### Gate result
+
+FFB-02 PASS against the pre-registered mandatory criteria. Detector coverage is PARTIAL. FFB-03 was ready
+for offline mock-only work with entry gates E-1 to E-5. G01 PARTIAL.
+
+### FFB-03 — Mock output pipeline, effective lease, eligibility and watchdog (2026-12-14)
+
+#### Objective and scope
+
+Close the FFB-02 entry gates and integrate a mock-only output pipeline:
+
+- E-1: low-frequency growth;
+- E-2: damping floor and output eligibility;
+- E-3: end-to-end effective lease;
+- E-4: dead-sink backstop;
+- E-5: real owner and watchdog threads.
+
+The scope is offline and mock only, with no device backend.
+
+#### Delivered work
+
+- **Growth monitor v1** (`core/ffb/eligibility.hpp`). The monitor:
+  - discards the initial partial lobe;
+  - needs three complete lobes inside a duration band, giving two growth comparisons;
+  - trips on more than 12 % peak growth, which is more than 25.44 % growth of peak squared speed at fixed
+    inertia;
+  - is not triggered by a constant sine or a single amplitude jump;
+  - treats invalid sequences and gaps as latching faults;
+  - never receives repeated input.
+
+  The FFB-02 detector and its thresholds are unchanged and still run.
+- **Output eligibility v1.** Only the exact FFB-02 solver revision and the session, capability, policy,
+  clock and bench-adapter revisions on an allowlist are admitted. Requirements:
+  - damping `c = 0.1 s/rad` enabled, with budget 0.3;
+  - `|θ| ≤ 0.6 rad`, which keeps the restoring term within 0.3 and the wall inactive;
+  - the full signed term must survive unclipped.
+
+  Any clipping, slew, gain change or altered demand inhibits output. Zero damping is excluded.
+- **Effective lease.** `L = min(issued + lifetime, last service + timeout, input + 50 ms,
+  telemetry + 70 ms, each required lane's sample + field expiry)`. At the sink:
+  - reject if `L ≤ t` or `L − t ≤ g`;
+  - otherwise `d = q·floor((L − t − g)/q)` with `g = 1 ms` and `q = 100 µs`, rejecting `d = 0`.
+
+  Consumers recheck the absolute `L`. No v1 bridge call occurs on the new path.
+- **Effect and actuator model:**
+  - lifecycle: created inactive, active, expired or stopped, released;
+  - a failure to release is terminal;
+  - there is no transport retry loop;
+  - stop confirmation requires an observation at or after the request, in the same epoch, with the last
+    applied ID and value zero.
+- **Threads.**
+  - A producer owns the pipeline, session, solver and monitors.
+  - An output owner is the only dispatcher.
+  - An actuator thread owns the effect store.
+  - A watchdog reads an atomic heartbeat deadline and can irreversibly close admission.
+  - SPSC rings of capacity 8 connect the threads: no wait on full, no overwrite.
+  - A compare-and-swap gate orders commit against stop.
+  - A bounded 512-record history closes on overflow.
+- **Integrated pipeline** (`core/ffb/pipeline.*`, `core/ffb/output.*`): accepted input and bench
+  telemetry, Tier A candidate, session submission, monitors and eligibility, sealed publication, owner,
+  timed transport and virtual actuator.
+
+#### Interfaces, data and files
+
+- New schema: `schemas/ffb-output-v1.schema.json`.
+- New sources: `core/ffb/eligibility.hpp`, `output.*` and `pipeline.*`.
+- New tests: `tests/ffb03/*` and `scripts/ffb03_images.py`.
+- Eight CTest groups appended as #50–#57: `ffb03_development`, `ffb03_held`, `ffb03_matrix`,
+  `ffb03_oracle`, `ffb03_threads`, `ffb03_replay03`, `ffb03_pipeline`, `ffb03_schema`.
+- Compatibility: the 49 earlier groups keep their order and check counts. The legacy v1 bridge is
+  unchanged.
+
+#### Defects, findings and corrections
+
+Findings register 03-01 to 03-11, from `FFB-03/02`:
+
+| ID | Severity | Finding | Disposition |
+|---|---|---|---|
+| 03-01 | High | The raw API accepted negative damping | Raw validation added |
+| 03-02 | High | A precondition was not enforced before evaluation | Entry rejects |
+| 03-03 | Medium | A spurious reversal trip | Invalid construction latches |
+| 03-04 | High | The legacy detector was quiet on all six K-1 cases | Speed inhibit plus exclusion of `c = 0` |
+| 03-05 | High | The last command was held on a dead sink | New independent expiry |
+| 03-06 | Critical | A stuck actuator stays nonzero | Uncovered; re-arm is blocked |
+| 03-07 | High | X-04: only the nominal lifetime reached the v1 bridge | Isolated to the legacy path |
+| 03-08 | Medium | Legacy residuals X-05, X-07, X-10 and A01 | Owner review before new revisions |
+| 03-09 | High | Zero applications in the first 1 kHz owner runs | Handoff redesigned and rerun |
+| 03-10 | Medium | Enum and counter shift or wrap risk | Guards plus capped output IDs |
+| 03-11 | Medium | The legacy line queued a value without expiry | The new transport carries the full packet |
+
+Preserved failures:
+
+- **C03.** The first owner design used sleep polling and one slot. It closed before any application at
+  1 kHz (exit 8). It was replaced by C2, which passed with the criterion unchanged.
+- **D03.** A compilation failure caused by an ambiguous lifecycle; corrected as D2.
+- **Release stress.** A later 1 kHz Release stress trial closed early after 38 applications.
+
+#### Verification
+
+- **Pre-change baseline:** 49/49 in all three presets. Debug 69.46 s, Release 15.23 s, ASan 37.93 s.
+- **Post-change:** 57/57 in all three presets. Debug 75.32 s, Release 37.18 s, ASan 56.35 s. All 43
+  reported historical check counts matched.
+- **E-1** (software and simulation):
+  - development set 24/24 detected, 0/168 benign false alarms;
+  - held-out set 36/36 detected, 0/252 benign false alarms;
+  - detection after analytic onset: 0.738349440 s minimum, 1.3816049455 s median, 2.324 s maximum;
+  - smallest budget slack 1.176 s;
+  - the six K-1 cases were inhibited by the speed guard, a conservative exclusion rather than a causal
+    detection. The minimum sampled margin was 7.140187 ms.
+- **E-2:** 3 of 72 simulated configurations qualify. The other 69 are excluded, including three that were
+  unstable at both step sizes.
+- **E-3:** two 10,000-case oracles (lease reference and source-age replay).
+- **E-4:** dead transport, failed stop and halted producer all expired independently. The stuck actuator
+  is explicitly outside the guarantee.
+- **E-5:** independent threads were checked for closure under contention and measured stalls.
+- **GCC 15.2:** O2 and ASan+UBSan passed the oracle, threads, numeric, pipeline and replay groups. GCC TSan
+  passed the concurrent groups without a report. TSan exercises interleavings; it does not prove freedom
+  from races.
+
+#### Measurements
+
+Host timings, mock software. Producer and source clocks were scheduled on the producer thread.
+
+- **Integrated Release runs in the development tree.** Two runs of 100 calls each at nominal 250, 500 and
+  1,000 Hz:
+  - 600 commands accepted, 595 applied;
+  - producer wake-ups at least one period late: 0/200, 3/200 and 70/200;
+  - worst wake lag 2.4064 ms;
+  - issue-to-application p99 52.1–111 µs, maximum 213.1 µs;
+  - largest stop-to-observation 3.2258 ms.
+- **Final archive verification, Release:**
+  - 593 of 600 applied, with 69 late wake-ups;
+  - Debug and ASan: 594 of 600 applied, with 68 and 64 late wake-ups;
+  - pending commands at shutdown were discarded and never applied later.
+- **Live expiry observations relative to the virtual cutoff:**
+  - dead transport: 574.7 µs late;
+  - failed stop: 966.0 µs late;
+  - solver and watchdog halted together: 460.9 µs late.
+- No ordinary heap allocations were observed in the measured schedules. The allocator hook does not cover
+  every OS mechanism.
+
+#### Safety and authorization
+
+Offline mock only. No device backend, effect creation or output call exists. FFB-04 is not authorized. No
+fixture value is a hardware limit.
+
+#### Limitations and carried items
+
+- **Not covered:**
+  - a stuck actuator (uncovered failure);
+  - host scheduling availability at 1 kHz;
+  - arbitrary motion outside the registered synthetic family;
+  - telling a person from self-oscillation;
+  - real finite effect duration;
+  - crash and power-loss containment.
+- **Carried open:** WP03-INPUT-01, WP03-R-CLUTCH-01, A01, X-05, X-07 and X-10.
+- **X-04** is isolated on the new path only; the legacy bridge is unchanged.
+
+#### Gate result
+
+PASS for the registered offline mock scope:
+
+| Gate | Result |
+|---|---|
+| E-1 | PASS, restricted |
+| E-2 | PASS, restricted |
+| E-3 | PASS, mock |
+| E-4 | PASS under enforceable expiry |
+| E-5 | PASS against registered criteria after the C2 correction |
+| Integrated pipeline | PASS, mock |
+| Regression | PASS |
+| Isolation | PASS, offline |
+
+This is not an availability guarantee and not a physical safety verdict. G01 PARTIAL, calibration
+INVALID, polarity UNKNOWN, physical output PROHIBITED, game integration BLOCKED, FFB-04 not authorized.
+
+### PUB-01 — Public release engineering, local preparation (2026-12-14)
+
+#### Objective and scope
+
+Prepare a professional public projection of the FFB-03 baseline:
+
+- documentation, offline CI, provenance and license inventory;
+- privacy and secret audits;
+- clean builds and a verified candidate archive.
+
+Stop at the owner checkpoint. Select no license and perform no remote action.
+
+#### Delivered work
+
+- **Baseline verification.** The FFB-03 archive was verified by digest, CRC and member hashes (308 of 308,
+  114 sources). The live tree was compared with the archive, and the held-out detector statistics were
+  recomputed from the CSV.
+- **Public projection of 118 files:**
+  - 83 files byte-identical to the archive;
+  - 1 individually approved file;
+  - 3 files changed for publication: `CMakeLists.txt` and two schema documents;
+  - 31 new files.
+
+  Private reports, logs, captures, profiles, local state and private-data scripts were excluded.
+- **Version.** `VERSION` and a CMake version derivation with a validation check.
+- **Build wrapper and checks.**
+  - `scripts/public/build.ps1` finds Visual Studio through `vswhere`, imports the developer environment per
+    process and runs `ctest -V --no-tests=error`. Its exit code equals the number of failed presets.
+  - `check_version.py`, `check_public_tree.py` and `source_guard.py`.
+- **CI.** CI workflows were added and checked for YAML validity, pinned actions, read-only permissions and
+  no untrusted interpolation.
+- **Candidates.** Candidate r1 was superseded by candidate r2. Each has a detached checksum and a
+  provenance manifest.
+
+#### Interfaces, data and files
+
+- New public files: all top-level documents, `docs/`, `.github/`, `scripts/public/`, `VERSION`,
+  `.gitattributes` and `.gitignore`.
+- `CMakeLists.txt` reads `VERSION` and fails configuration on an invalid SemVer string.
+- No code, test or fixture change.
+
+#### Defects, findings and corrections
+
+- **PUB-F01.** The historical `scripts/audit.py` fails on the FFB-03 sources: it flags 17 lines containing
+  the identifier `start`. The historical script and the core code were left unchanged.
+  `scripts/public/source_guard.py` applies the same rules with a narrow exception, and adds checks of
+  DirectInput header ownership and of the allowed call set. Three negative controls fail as intended:
+  member call, uppercase `Start`, and a DirectInput reference.
+- **PUB-F02.** In one run of candidate r1, the ASan `adapter` group (an injected device double, no device
+  access) stalled at process start:
+  - one thread;
+  - about 0.05 s of kernel CPU and no user CPU.
+
+  The run was terminated and recorded as a failure. Across PUB-01 there was 1 stall in 99 ASan executions.
+  Cause unknown. Candidate r2 applies a 600 s default test timeout, so a stall fails instead of waiting.
+- **PUB-F03.** The last line of `tests/ffb03/portable.sh` ends with CR. This was tested as benign in bash 5.
+- **Tooling corrections before candidate r1.**
+  - The wrapper's log function wrote to the success stream and would have corrupted returned exit codes.
+    It now writes to the host stream.
+  - The first staging CTest run lacked verbose output, so check counts could not be compared. Verbose
+    output is now enabled.
+
+#### Verification
+
+- Staging build: 57/57 in all three presets.
+- Candidate r1, run 1: Debug and Release 57/57. ASan failed (PUB-F02).
+- Candidate r1, run 2: 57/57 in all three presets, plus an image audit.
+- Candidate r2 from a fresh extraction: 57/57 in all three presets, image audit PASS and 43 of 43 historical
+  check counts matched.
+- GCC 15.2 supplements: PASS.
+- Privacy scan of the r2 extraction: 0 private-token hits.
+- A Git simulation in a temporary repository showed 118 files to add, 0 ignored, and no byte conversion
+  even with `core.autocrlf=true`.
+
+#### Measurements
+
+Candidate r2 CTest wall times: Debug 59.02 s, Release 17.81 s, ASan 34.33 s. Host-specific.
+
+#### Safety and authorization
+
+- No hardware enumeration, device access or game access.
+- Only mock CLI modes were run.
+- No remote mutation, commit, tag or release.
+
+#### Limitations and carried items
+
+- The license was pending; PUB-01-PUBLISH resolved it.
+- Remote CI was not run.
+- The full textual similarity comparison against the REF-01 reference was not run.
+
+#### Gate result
+
+Ready for owner review, not published:
+
+| Gate | Status |
+|---|---|
+| Baseline | PASS |
+| Rights | Blocked pending owner |
+| Privacy | PASS |
+| Documentation | PASS |
+| Builds | PASS |
+| CI | PASS in local review; remote not run |
+| Git authorization | Pending |
+| Publication | Not run |
+
+### PUB-01-PUBLISH — License adoption, engineering changelog and publication (started 2026-12-14)
+
+#### Objective and scope
+
+Finish the publication that PUB-01 prepared:
+
+- adopt the license the owner selected;
+- replace the short milestone table with this engineering changelog and make that changelog a permanent
+  requirement;
+- close the findings of an independent review;
+- build and verify a final candidate;
+- publish only with explicit owner approval at each checkpoint.
+
+The work does not touch hardware, the game or FFB-04.
+
+#### Delivered work
+
+- **License.** The owner selected the GNU General Public License version 3 as `GPL-3.0-only`, version 3
+  only, with no "or later" grant. The unmodified license text was obtained from the GNU project and its
+  digest was recorded. License statements were made consistent across the README, CONTRIBUTING,
+  PROVENANCE, the release process and the project status.
+- **Changelog.** This changelog: a release entry with the mandatory engineering sections, and one detailed
+  entry per milestone with the same nine subsections.
+- **Changelog policy.** The changelog policy was added to `docs/RELEASE_PROCESS.md`,
+  `docs/DEVELOPMENT_WORKFLOW.md`, `CONTRIBUTING.md` and the pull request template. The release-entry
+  template is in `docs/CHANGELOG_ENTRY_TEMPLATE.md`.
+- **Changelog validation.** `scripts/public/check_changelog.py` checks the structure of this file, and
+  `scripts/public/test_check_changelog.py` tests it. Both run in the offline CI job.
+- **Documentation corrections.**
+  - PUB-F02 counts are reconciled from the execution logs, and PUB-F02 is added to
+    `docs/PROJECT_STATUS.json`.
+  - README statements about the CLI were checked against the actual option parser.
+  - The repository spelling now matches the existing repository.
+- **Stricter checks.**
+  - `check_version.py` now requires the exact GPL v3 text and a consistent SPDX identifier.
+  - `check_public_tree.py` rejects unresolved placeholders.
+
+#### Interfaces, data and files
+
+No code, schema, CLI or test registration changed. The new files are `LICENSE`,
+`docs/CHANGELOG_ENTRY_TEMPLATE.md`, `scripts/public/check_changelog.py` and
+`scripts/public/test_check_changelog.py`. The documentation and checks listed above changed.
+Compatibility: no effect on builds or tests.
+
+#### Defects, findings and corrections
+
+- **PUB-F02.** The public documents gave two different denominators. The logs show 99 MSVC ASan executions
+  of `adapter` during PUB-01, with 1 stall:
+  - four full-suite ASan runs, one of which stalled;
+  - 95 stress repeats: 40 sequential, 40 four-way parallel and 15 CTest repeats.
+
+  The finding stays open.
+- **Historical summary table.** The earlier table recorded the P01-WP01 test count as "not recorded" and
+  dated P01-WP03-R to 2026-12-12. The record shows 8 groups and 2026-12-13.
+
+#### Verification
+
+- Checked when this entry was written:
+  - baseline archive and candidate r2: digests, CRC, manifest and 118-file allowlist;
+  - GPL text: digest;
+  - the target repository: exists, public and empty (read-only queries).
+- The local results for the final candidate were produced after this file was frozen. They are recorded
+  in the release notes and the private publication record.
+
+#### Measurements
+
+Not applicable. No runtime code changed.
+
+#### Safety and authorization
+
+- Each publication step needs its own explicit owner approval: commit, push, tag and release.
+- No hardware enumeration, device access, game access or FFB-04 work.
+
+#### Limitations and carried items
+
+- Hosted CI, commit, tag and release had not happened when this entry was written. Their outcomes are
+  recorded where they are observed, outside the tagged tree.
+- AI-assisted authorship and the possible confusion of the project name with an unrelated game engine were
+  acknowledged as owner risks. No trademark clearance is claimed.
+
+#### Gate result
+
+In progress when this entry was written. Each publication gate is assessed separately: rights, privacy,
+documentation, changelog, local builds, approved bytes, Git authorization, public commit, hosted CI, tag
+and release.

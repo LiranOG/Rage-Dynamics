@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RAGE DYNAMICS diagnostics v2",
+  "type": "object",
+  "required": [
+    "header",
+    "tier",
+    "domain",
+    "ages_ns",
+    "periods_ns",
+    "fields",
+    "components",
+    "target",
+    "post_gain",
+    "limited",
+    "clip",
+    "slewed",
+    "blend",
+    "fault",
+    "mode",
+    "lease",
+    "zero"
+  ],
+  "properties": {
+    "header": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "const": 2
+        },
+        {
+          "const": 4
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551614
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551614
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "const": 2
+        },
+        {
+          "const": 2
+        }
+      ],
+      "minItems": 11,
+      "maxItems": 11
+    },
+    "tier": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "domain": {
+      "enum": [
+        "NM",
+        "NORMALIZED"
+      ]
+    },
+    "ages_ns": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "periods_ns": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "fields": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 562949953421311
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 562949953421311
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "components": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 255
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18446744073709551614
+          },
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 18446744073709551614
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 562949953421311
+          },
+          {
+            "const": 1
+          },
+          {
+            "const": 0
+          }
+        ],
+        "minItems": 10,
+        "maxItems": 10
+      }
+    },
+    "target": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "post_gain": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "limited": {
+      "type": "number"
+    },
+    "clip": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "slewed": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "blend": {
+      "const": 0
+    },
+    "fault": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 32
+    },
+    "mode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4
+    },
+    "lease": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      ],
+      "minItems": 5,
+      "maxItems": 5
+    },
+    "zero": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "requested_nm": {
+      "type": "number"
+    },
+    "normalized_demand": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+    }
+  },
+  "additionalProperties": false
+}

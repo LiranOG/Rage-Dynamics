@@ -1,0 +1,7 @@
+# Line-ending policy: preserve every file byte for byte on every platform.
+#
+# Several historical sources, schemas and fixtures contain CRLF or mixed line endings, and
+# tests compare some fixtures byte for byte (for example tests/fixtures/expected.golden).
+# Git must never normalize or convert line endings in this repository, whatever the
+# client's core.autocrlf setting. New files should use LF.
+* -text

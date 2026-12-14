@@ -1,0 +1,58 @@
+name: Bug report (offline, reproducible)
+description: A defect you can reproduce with the offline build, mocks and synthetic fixtures.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report security problems and anything that could make a device move unexpectedly **privately**
+        (see SECURITY.md), not here. Do not attach captures, calibration profiles, device instance IDs,
+        local paths or game files.
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      placeholder: 0.4.0-alpha or a commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: preset
+    attributes:
+      label: Build preset
+      options: [debug, release, asan, GCC supplement, not a build problem]
+    validations:
+      required: true
+  - type: input
+    id: toolchain
+    attributes:
+      label: Toolchain
+      placeholder: "MSVC 14.44, Windows SDK 10.0.26100, CMake 3.31, Ninja 1.12, Python 3.12"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce (offline only)
+      description: Commands that use only mocks, synthetic fixtures and the offline tests.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant output
+      description: Trim it, and remove local paths and machine names.
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmations
+      options:
+        - label: I reproduced this without connecting or opening any hardware device.
+          required: true
+        - label: The report contains no private data, device identifiers or game material.
+          required: true

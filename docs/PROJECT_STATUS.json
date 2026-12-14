@@ -1,0 +1,86 @@
+{
+  "schema": "rage-dynamics-public-status/1",
+  "project": "RAGE DYNAMICS",
+  "version": "0.4.0-alpha",
+  "status_date": "2026-12-14",
+  "maturity": "alpha research preview, offline synthetic only",
+  "license": "GPL-3.0-only",
+  "license_file_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "latest_milestone": "FFB-03",
+  "release_engineering": ["PUB-01", "PUB-01-PUBLISH"],
+  "release": {"first_public_version": "0.4.0-alpha", "status_when_frozen": "NOT_YET_PUBLISHED", "distribution": "SOURCE_ONLY", "note": "Publication date, tag, hosted CI and release links are recorded after publication, outside the tagged tree."},
+  "official_affiliation": "none",
+  "capabilities": {
+    "directinput_input_probe": "IMPLEMENTED_INPUT_ONLY",
+    "physical_input_check": "HISTORICAL_SUPERVISED_INPUT_ONLY_PASS",
+    "mock_backend": "IMPLEMENTED",
+    "contracts_and_schemas": "IMPLEMENTED_OFFLINE",
+    "tier_a_solver": "IMPLEMENTED_OFFLINE_NORMALIZED_SYNTHETIC_CONFIDENCE_NONE",
+    "oscillation_detector_and_growth_monitor": "IMPLEMENTED_MOCK_ONLY_NARROW_SYNTHETIC_FAMILY",
+    "simulated_steering_plant": "TEST_TOOLING",
+    "mock_output_pipeline": "IMPLEMENTED_MOCK_ONLY",
+    "physical_ffb_output": "NOT_IMPLEMENTED_PROHIBITED",
+    "game_integration": "BLOCKED",
+    "vehicle_physics_replacement": "DEFERRED",
+    "hard_real_time": "NOT_CLAIMED"
+  },
+  "gates": {
+    "G01": "PARTIAL",
+    "calibration": "INVALID",
+    "motor_polarity": "UNKNOWN",
+    "physical_output": "PROHIBITED",
+    "FFB-04": "NOT_AUTHORIZED",
+    "game_integration": "BLOCKED",
+    "vehicle_dynamics": "DEFERRED",
+    "FFB-03": {
+      "E-1": "PASS_OFFLINE_RESTRICTED",
+      "E-2": "PASS_OFFLINE_RESTRICTED",
+      "E-3": "PASS_OFFLINE_RESTRICTED",
+      "E-4": "PASS_OFFLINE_RESTRICTED_UNDER_ENFORCEABLE_EXPIRY",
+      "E-5": "PASS_OFFLINE_RESTRICTED"
+    }
+  },
+  "open_findings": [
+    {"id": "WP03-INPUT-01", "status": "RECOVERED_CAUSE_UNKNOWN"},
+    {"id": "WP03-R-CLUTCH-01", "status": "OPEN"},
+    {"id": "X-04", "status": "ISOLATED_ON_NEW_PATH_ONLY"},
+    {"id": "X-05", "status": "OPEN_LEGACY"},
+    {"id": "X-07", "status": "OPEN_LEGACY"},
+    {"id": "X-10", "status": "OPEN_LEGACY"},
+    {"id": "A01", "status": "OPEN_LEGACY"},
+    {"id": "STUCK_ACTUATOR", "status": "UNCOVERED"},
+    {"id": "HOST_AVAILABILITY_1KHZ", "status": "OPEN"},
+    {"id": "PUB-F01", "status": "OPEN_HISTORICAL_TOOL_MITIGATED_BY_SOURCE_GUARD"},
+    {"id": "PUB-F02", "status": "OPEN_CAUSE_UNKNOWN"}
+  ],
+  "evidence": {
+    "e1_heldout_growing_detected": [36, 36],
+    "e1_benign_false_alarms": [0, 252],
+    "e1_detection_seconds_min_median_max": [0.738, 1.382, 2.324],
+    "e1_k1_cases_speed_guard_inhibited_not_causal": 6,
+    "e2_eligible_configurations": [3, 72],
+    "e5_late_stress_trial_applications_before_early_close": 38,
+    "integrated_release_run": {"accepted": 600, "applied": 593, "pending_discarded": 7, "late_wakeups": 69},
+    "ctest_groups_per_preset": 57,
+    "ctest_presets": ["debug", "release", "asan"],
+    "pub_f02_asan_adapter_executions": 99,
+    "pub_f02_stalls": 1,
+    "pub_f02_breakdown": {"full_suite_asan_runs": 4, "stress_repeats": 95},
+    "measurement_note": "Synthetic, mock and host-timing evidence only. No physical or real-time claim."
+  },
+  "platforms": {
+    "windows_x64_msvc": "SUPPORTED_FULL_PROJECT",
+    "linux_gcc": "SUPPLEMENTARY_OFFLINE_SUBSETS_ONLY"
+  },
+  "links": {
+    "readme": "../README.md",
+    "limitations": "LIMITATIONS.md",
+    "safety": "SAFETY.md",
+    "evidence": "EVIDENCE_SUMMARY.md",
+    "roadmap": "../ROADMAP.md",
+    "changelog": "../CHANGELOG.md",
+    "changelog_policy": "RELEASE_PROCESS.md#changelog-policy",
+    "license": "../LICENSE",
+    "provenance": "PROVENANCE.md"
+  }
+}

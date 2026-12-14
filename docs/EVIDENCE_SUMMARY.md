@@ -1,0 +1,72 @@
+# Evidence summary
+
+Curated statistics from the project's development records. The underlying reports, raw logs, captures and
+patches are private and are **not** published in this repository. This summary is not a substitute for
+them, and it does not represent the complete development history. Every figure is offline, synthetic or
+mock unless it says "physical input".
+
+## Release verification for 0.4.0-alpha (PUB-01, 2026-12-14)
+
+| Check | Result |
+|---|---|
+| Baseline integrity | FFB-03 source archive digest, CRC, 308 of 308 recorded member hashes and 114 of 114 source-manifest entries verified before the public tree was derived from it. |
+| Clean builds of the public tree (staging) | `debug`, `release`, `asan`: **57/57** CTest groups each, test names and order identical to the FFB-03 verification run, no compiler or linker warnings under `/W4 /WX`. |
+| Fresh extraction of the first candidate package, run 1 | `debug` 57/57, `release` 57/57. `asan`: 56 groups passed; the `adapter` group stalled at process start (one thread, no user-mode CPU) and was terminated after about five minutes, so this run is recorded as a **failure** (PUB-F02 in [LIMITATIONS.md](LIMITATIONS.md)). |
+| Same extraction, run 2 | `debug`, `release`, `asan` 57/57 each; binary import and symbol audit PASS. |
+| Historical check counts | All 43 per-group check counts recorded in FFB-03 matched exactly in every completed run. |
+| PUB-F02 follow-up | 95 stress repeats of `adapter` under ASan: 40 sequential, 40 four-way parallel and 15 CTest repeats, the CTest repeats running all 16 input and safety groups. No stall and no failure. Together with the four full-suite ASan runs, `adapter` ran 99 times under MSVC ASan during PUB-01, with 1 stall. Cause unknown. |
+| Toolchain | MSVC 14.44.35207, Windows SDK 10.0.26100.0, CMake 3.31.6 (Visual Studio bundled), Ninja 1.12.1, Python 3.11, Windows PowerShell 5.1. |
+| Source guard | `scripts/public/source_guard.py` PASS; read-only DirectInput call set unchanged. |
+| Hardware and game access during verification | None. |
+
+Remote CI results do not exist until the repository is published and a workflow has actually run.
+
+## Final candidate (PUB-01-PUBLISH)
+
+The final candidate adds the GPL-3.0-only license, the engineering changelog, the changelog check and
+documentation corrections. Code, tests, fixtures and test registration are byte-identical to the candidate
+above. It was rebuilt and retested from a fresh extraction before publication. A file cannot contain the
+results of testing itself, so those results, and any hosted CI results, are published in the release
+notes and recorded in later changelog entries.
+
+## FFB-03 (offline mock output pipeline)
+
+| Gate | Verdict (restricted) | Evidence and limits |
+|---|---|---|
+| Baseline | PASS | 49/49 historical groups in Debug, Release and ASan before changes; probe violations 0. |
+| E-1 low-frequency growth | PASS, restricted | Held-out 36/36 growing cases detected, 0/252 benign false alarms; detection 0.738–2.324 s after analytic onset (median 1.382 s). Six K-1 cases inhibited by the speed guard, not causally detected. |
+| E-2 damping and eligibility | PASS, restricted | 3 of 72 simulated configurations eligible, 69 excluded including three unstable. |
+| E-3 effective lease | PASS, mock | Exact upstream expiry carried end to end on the new path; two 10,000-case oracles. |
+| E-4 dead sink | PASS under enforceable expiry | Stale acknowledgements rejected. Stuck actuator explicitly outside the guarantee. |
+| E-5 ownership and watchdog | PASS against registered criteria after a correction | The first 1 kHz design failed (zero applications) and was replaced. A later 1 kHz Release stress trial closed early after 38 applications. |
+| Integrated mock pipeline | PASS, mock | Final verification: accepted 600 per variant; applied 594 (Debug), 593 (Release), 594 (ASan); late wake-ups 68, 69, 64. Pending commands at shutdown were discarded, never applied later. |
+| Regression | PASS | 57/57 groups in Debug, Release and ASan; 43 historical check counts matched; GCC 15.2 O2 and ASan+UBSan supplements; GCC TSan on concurrent paths with no report. |
+
+## FFB-02 (Tier A synthetic solver)
+
+Tier A solver with centring, damping, friction and soft lock under per-component budgets; mock oscillation
+detector; deterministic virtual plant on a virtual clock; pre-registered verification. 49 CTest groups.
+192-case stability sweep; 144 stable, 5 unstable, 43 inconclusive. Found **K-1**: at zero damping the
+virtual plant can grow at about 1–1.5 Hz without tripping the original detector. FFB-03 added a separate
+growth monitor and excludes zero damping from output eligibility.
+
+## FFB-01 and FFB-01-AUDIT (contracts)
+
+Offline contracts for coordinates, torque domains, telemetry validation, configuration and a serviced
+mock session (28 groups). An independent audit closed contract findings with a single rim-angle authority,
+per-lane chronology, explicit held-source semantics and an exact effective lease (36 groups).
+
+## P01 (input)
+
+- **Physical input, historical.** Owner-supervised, input-only runs on a Thrustmaster T300 passed in
+  P01-WP02 and were re-verified in P01-WP03-R. No output was ever sent. These results predate the FFB code
+  and do not validate it.
+- **DEF-01.** After each acquire, the device briefly reported a synthetic centred state; handled as pending
+  with a bounded warm-up.
+- **Open.** WP03-INPUT-01 (recovered, cause unknown) and WP03-R-CLUTCH-01 (unexplained clutch
+  discontinuities).
+
+## What no evidence here shows
+
+Physical safety, actuator containment, real-time behaviour, device latency, torque calibration, polarity,
+or game compatibility. See [LIMITATIONS.md](LIMITATIONS.md).

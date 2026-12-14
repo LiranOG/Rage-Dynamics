@@ -1,0 +1,33 @@
+name: Feature request
+description: Propose an improvement within the project's offline research scope.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Physical force-feedback output is not authorized and game integration is blocked. Requests in those
+        areas are recorded for the roadmap but will not be implemented without separate decisions.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or goal
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How would we verify it offline?
+      description: Tests, fixtures or measurements that would show it works without hardware.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [input probe, contracts or schemas, solver, detector or monitor, mock output pipeline, build or CI, documentation, other]
+    validations:
+      required: true

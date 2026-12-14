@@ -1,0 +1,57 @@
+# Known limitations and open findings
+
+This list is part of the release. It is copied from the project's private development reports in summary
+form. Numbers refer to the synthetic test sets and host runs named here; they do not generalize.
+
+## Scope limitations
+
+- **No physical FFB output.** Not implemented and prohibited. FFB-04 is not authorized.
+- **G01 is `PARTIAL`.** Historical supervised **input-only** results on a Thrustmaster T300 passed. They are
+  not physical validation of the FFB code in this release, which never ran against hardware.
+- **Calibration `INVALID`, motor polarity `UNKNOWN`.** No steering-rack or rim torque calibration in
+  newton-metres exists. No native game torque is used.
+- **Game integration `BLOCKED`.** No working integration with any game exists. No authorized interface is
+  available.
+- **Vehicle dynamics `DEFERRED`.** No physics replacement.
+- **Platforms.** Only Windows x64 with MSVC is supported for the full project. GCC/Linux runs are offline
+  subsets. Neither is evidence of real-time performance.
+
+## Open findings
+
+| ID | Area | Status | Summary |
+|---|---|---|---|
+| WP03-INPUT-01 | Physical input | Recovered, cause unknown | A physical initialization failure recovered after reconnect. The trigger is unknown and may recur. |
+| WP03-R-CLUTCH-01 | Physical input | Open | Unexplained large raw clutch transitions to zero were recorded. |
+| X-04 | Lease propagation | Isolated on the new path only | The legacy v1 bridge carries only the nominal command lifetime, not the shorter effective upstream expiry. The new offline pipeline carries the exact effective lease. The legacy path is not fixed. |
+| X-05 | Reload diagnostics | Open (legacy) | A session reload clears composition but can mix diagnostic generations. |
+| X-07 | Acknowledgement semantics | Open (legacy) | Legacy acknowledgement semantics are weaker than the new observed-zero rule. |
+| X-10 | Time-step plausibility | Open (legacy) | General plausibility checks for time steps are incomplete. |
+| A01 | Older unmatched echoes | Open (legacy) | Older echoes that do not match the current input remain a legacy limitation. |
+| E-4 stuck actuator | Containment | **Uncovered** | With a stuck virtual actuator, demand stays nonzero, no zero is confirmed and re-arm is denied. Containment holds only where actuator expiry is enforceable. |
+| E-5 availability | Concurrency | Open | A later 1 kHz Release stress trial closed early after 38 applications. No hard deadline or race-freedom guarantee. |
+| PUB-F01 | Tooling | Open (historical tool), mitigated | The historical guard `scripts/audit.py` exits non-zero on this tree. It flags 17 lines with the identifier `start` that FFB-03's memory-only runtime introduced. The script and the core code are unchanged. `scripts/public/source_guard.py` applies the same rules with a narrow, documented exception and is the guard used by CI. |
+| PUB-F02 | Test infrastructure | Open, cause unknown | During PUB-01 release verification, one MSVC ASan run of the `adapter` group stalled at process start. The group is `rd_hardening` with an injected device double, so there is no device access. At the stall there was one thread and no user-mode CPU. The run was terminated and is recorded as a failure. Over PUB-01 there was **1 stall in 99 MSVC ASan executions of `adapter`**: four full-suite ASan runs (one of them the stalled run) and 95 stress repeats (40 sequential, 40 four-way parallel, 15 CTest repeats). The other 98 passed. Debug and Release executions are not counted. A later passing run does not show that the cause is fixed. `scripts/public/build.ps1` applies a 600 s default test timeout, so a stall fails instead of waiting. See [EVIDENCE_SUMMARY.md](EVIDENCE_SUMMARY.md). |
+
+## Evidence limits by gate (FFB-03, offline)
+
+- **E-1 low-frequency growth.** 36 of 36 held-out growing cases detected, 0 of 252 benign controls
+  tripped, detection 0.738 to 2.324 s after analytic onset (median 1.382 s), all in the tested synthetic
+  family. The six known K-1 low-frequency cases were inhibited by a speed guard, which is a conservative
+  exclusion and not proof of causal detection. The output policy also rejects those configurations.
+- **E-2 damping and eligibility.** Only 3 of 72 simulated configurations were eligible; 69 were excluded,
+  including three unstable ones. Do not use fixture gains, damping, caps or timings as physical values.
+- **E-3 lease.** Exact upstream expiry end to end on the new path, checked by oracles. Mock only.
+- **E-4 dead sink.** Conditional on enforceable actuator expiry (see stuck actuator above). Requested zero,
+  observed mock zero and physical motion are different things.
+- **E-5 ownership and watchdog.** In the final FFB-03 verification run (Release), 593 of 600 accepted
+  commands were applied before closure; the 7 pending ones were discarded at shutdown and not applied
+  afterwards. 69 producer wake-ups were at least one period late. Debug and ASan runs showed 594/600 with
+  68 and 64 late wake-ups. These are host timings only.
+- **Regression.** 57 of 57 CTest groups passed in MSVC Debug, Release and ASan in FFB-03 and again in PUB-01.
+  GCC portable and TSan runs are supplements, not full platform support.
+
+## Things that were never tested
+
+Real device effect duration and stop/release behaviour, hang, crash and power-loss containment, stuck
+output observability on hardware, independently validated zero, watchdog scheduling under real load,
+human perception, arbitrary motion outside the registered synthetic family, and any game.

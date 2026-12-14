@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "title": "Offline mock applied command and final stop observation v1",
+  "minItems": 20,
+  "maxItems": 20,
+  "prefixItems": [
+    {
+      "title": "version",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1
+    },
+    {
+      "title": "hz",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "trial",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "epoch",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "command",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "input",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "telemetry",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "input_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "telemetry_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "accepted_issue_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "valid_until_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "published_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "dispatched_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "applied_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "effect_end_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "observed_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "normalized_value",
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+    },
+    {
+      "title": "zero_request_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "zero_observed_ns",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    },
+    {
+      "title": "zero_command",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 18446744073709551615
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+# Build outputs
+/out/
+/build*/
+/.vs/
+/CMakeUserPresets.json
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.obj
+*.o
+*.lib
+*.a
+*.dll
+*.so
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.dmp
+
+# Logs and scratch files
+*.log
+*.tmp
+*.bak*
+__pycache__/
+*.pyc
+
+# Device data: captures, recordings and calibration profiles are never committed
+/profiles/*
+!/profiles/README.md
+*.rdp1
+*.rdp2
+*.jsonl
+/recordings/
+/captures/
+
+# Private development records and local state stay outside the public repository.
+# scripts/ffb02_portable.sh writes its log under reports/P01/logs/.
+/reports/
+/PROJECT_STATE.json
+
+# Archives and nested packages
+*.zip
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# Secrets and local environment files
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets*.json
+
+# Editor and OS files
+.vscode/
+.idea/
+*.suo
+*.user
+*.swp
+Thumbs.db
+.DS_Store

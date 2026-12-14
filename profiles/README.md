@@ -1,0 +1,3 @@
+# Local calibration profiles
+
+Use a new .rdp2 name for each observed device and pedal configuration. Never stage a real profile. The backend identity, instance string, VID/PID when available and layout must match. See [format](../schemas/FORMATS.md). To disable calibration omit --profile. New v2 captures never replace a destination. For legacy profiles only, to recover with the probe closed, preserve the current file under a new name, copy its .bak sibling back to the original path and verify the loaded identity before use. Never discard a .tmp after an interrupted replacement until it has been inspected. Only one writer is supported.
