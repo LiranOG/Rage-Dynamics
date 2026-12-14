@@ -2,7 +2,9 @@
 """Positive and negative tests for check_changelog.py. Offline, standard library only.
 
 Run: python -I -B scripts/public/test_check_changelog.py
-Each negative test mutates the real CHANGELOG.md in memory and expects a specific failure.
+The real CHANGELOG.md must pass as it is. The mutation tests start from a canonical pre-publication form
+of it (first release Pending, no link definitions, empty Unreleased), so they keep working after releases
+are dated. Each negative test applies one mutation in memory and expects a specific failure.
 """
 import datetime
 import importlib.util
@@ -17,7 +19,20 @@ _spec = importlib.util.spec_from_file_location("check_changelog", HERE / "check_
 cc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cc)
 
-TEXT = (ROOT / "CHANGELOG.md").read_bytes().decode("utf-8")
+RAW = (ROOT / "CHANGELOG.md").read_bytes().decode("utf-8")
+
+
+def pre_publication(text):
+    """Canonical baseline for the mutation tests, derived from the current file whatever its state."""
+    text = re.sub(r"(?m)^## \[0\.4\.0-alpha\] - \d{4}-\d{2}-\d{2}$", "## [0.4.0-alpha] - Pending", text)
+    text = re.sub(r"(?m)^\[(?:Unreleased|0\.4\.0-alpha)\]: \S+\n?", "", text)
+    start = text.index("## [Unreleased]\n") + len("## [Unreleased]\n")
+    end = text.index("\n## ", start) + 1
+    text = text[:start] + "\n- No changes yet.\n\n" + text[end:]
+    return text.rstrip("\n") + "\n"
+
+
+TEXT = pre_publication(RAW)
 VERSION = (ROOT / "VERSION").read_bytes().decode("ascii").strip()
 TEMPLATE = (ROOT / cc.TEMPLATE).read_bytes().decode("utf-8")
 TODAY = datetime.date(2027, 1, 31)
@@ -48,6 +63,9 @@ def published_state(text, date="2026-12-15"):
 
 class Positive(unittest.TestCase):
     def test_current_changelog_passes(self):
+        self.assertEqual(run(RAW), [])
+
+    def test_pre_publication_baseline_passes(self):
         self.assertEqual(run(), [])
 
     def test_published_state_passes(self):

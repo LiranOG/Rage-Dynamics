@@ -42,7 +42,7 @@ Releases, newest first:
 | Entry | Kind | Date | Registered CTest groups | Gate |
 |---|---|---|---:|---|
 | Unreleased | Changes after the 0.4.0-alpha release | — | — | — |
-| 0.4.0-alpha | First public release (source only) | Pending publication | 58 | Recorded at publication |
+| 0.4.0-alpha | First public release (source only) | 2026-12-14 | 58 | Hosted CI PASS; tag and pre-release published |
 
 Pre-public milestones, in the order the work was done:
 
@@ -65,19 +65,33 @@ Pre-public milestones, in the order the work was done:
 
 Changes made after the 0.4.0-alpha release are listed here until the next release.
 
-- No changes yet.
+- **Documentation only.** This forward change records the actual publication of `0.4.0-alpha` in this
+  file:
+  - the release date;
+  - the tag and pre-release links;
+  - the hosted CI result of the tagged commit.
 
-## [0.4.0-alpha] - Pending
+  The project status file is updated to match. The tag `v0.4.0-alpha` is not moved.
+- **Changelog check self-test.** `scripts/public/test_check_changelog.py` no longer depends on the first
+  release being Pending.
+  - It now derives a canonical pre-publication baseline from the current file for its mutation tests.
+  - It still requires the real file to pass.
+  - It adds one positive test for the baseline (33 tests).
 
-The release date is recorded when the release is actually published. It is added later as a normal
-forward change. The tagged tree does not contain a predicted date.
+  No assertion or negative case was removed or weakened. No product code, CI or license change.
+
+## [0.4.0-alpha] - 2026-12-14
+
+Published on 2026-12-14 as a source-only GitHub pre-release. In the tagged tree, the heading of this entry
+reads `Pending`. The date and the publication receipt below were added afterwards in a normal forward
+change, as the changelog policy requires. The tag was not moved.
 
 ### Release identity
 
 | Field | Value |
 |---|---|
 | Version | `0.4.0-alpha`. The CMake numeric project version is `0.4.0`. |
-| Date | Pending publication. |
+| Date | 2026-12-14 (tag `v0.4.0-alpha`, pre-release published 12:22 UTC) |
 | Previous version | None. This is the first public release. |
 | Compare link | None. There is no earlier version. |
 | Status | Alpha. Source-only offline research preview. |
@@ -286,6 +300,12 @@ history below gives each part in detail.
 
   PUB-01-FIX2 followed. The hosted result for the commit that contains PUB-01-FIX2 is not part of this
   file.
+- **Hosted CI on the tagged commit** (recorded after publication). Run 49281812352 on commit `39d6018`
+  succeeded: https://github.com/LiranOG/Rage-Dynamics/actions/runs/49281812352
+  - repository checks: PASS;
+  - Windows Debug, Release and ASan: 58/58 each;
+  - image audit: PASS;
+  - the 43 historical check counts and the historical order are unchanged.
 - **Physical verification.** None in this release. The historical input-only results are listed under
   P01-WP02 and P01-WP03-R.
 
@@ -341,6 +361,11 @@ history below gives each part in detail.
   - MSVC images are not bit-reproducible across build directories (X-11).
 - **Checksums and links.** Digests of the GitHub-generated archives, and the release link, can be recorded
   only after the release exists. They are not part of the tagged tree.
+- **Publication record** (added after publication):
+  - tag `v0.4.0-alpha`: annotated, object `f0effe19`, pointing at commit
+    `39d6018526050ba5f488df75936aa59897bc9c2f`;
+  - GitHub pre-release: https://github.com/LiranOG/Rage-Dynamics/releases/tag/v0.4.0-alpha, not marked latest, no uploaded assets;
+  - source archives: GitHub's automatic zip and tar.gz; their digests were not recorded.
 
 ### Work package records
 
@@ -1954,3 +1979,6 @@ Not applicable. No runtime code changed.
 In progress when this entry was written. Each publication gate is assessed separately: rights, privacy,
 documentation, changelog, local builds, approved bytes, Git authorization, public commit, hosted CI, tag
 and release.
+
+[Unreleased]: https://github.com/LiranOG/Rage-Dynamics/compare/v0.4.0-alpha...HEAD
+[0.4.0-alpha]: https://github.com/LiranOG/Rage-Dynamics/releases/tag/v0.4.0-alpha

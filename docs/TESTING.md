@@ -56,7 +56,7 @@ defect.
 | `python scripts/audit.py` | Historical input-era guard, kept unchanged. It reports 17 lines with the identifier `start` that FFB-03's memory-only runtime introduced (`Runtime::start` and local timestamps), so it exits non-zero on this tree. `source_guard.py` applies the same rules with a narrow, documented exception for that identifier. |
 | `python scripts/public/check_version.py` | Version consistency across `VERSION`, CMake, README, changelog and status file. License consistency: `LICENSE` must be the exact GPL version 3 text, and the status file and README must state `GPL-3.0-only`. |
 | `python scripts/public/check_changelog.py` | Changelog structure: one Unreleased section, an entry for `VERSION`, mandatory engineering sections, every pre-public milestone with its nine record sections, and no fabricated pre-public release. Structure only, not factual accuracy. |
-| `python scripts/public/test_check_changelog.py` | 32 positive and negative tests of the changelog check. |
+| `python scripts/public/test_check_changelog.py` | 33 positive and negative tests of the changelog check. The mutation tests run on a pre-publication baseline derived from the current file. |
 | `python scripts/public/check_public_tree.py` | Public-tree hygiene: forbidden file types, private paths, unexpected GUIDs, sizes, case collisions, links and unresolved placeholders. |
 | `bash scripts/ffb02_portable.sh LABEL .`, `bash tests/ffb03/portable.sh LABEL full` | Supplementary GCC builds of offline groups (see [BUILD.md](BUILD.md)). |
 

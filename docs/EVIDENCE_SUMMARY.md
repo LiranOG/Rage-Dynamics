@@ -52,6 +52,12 @@ Run 49274512868, on `d7a2114` (PUB-01-FIX1):
 The hosted result of the commit that contains PUB-01-FIX2 is published in the release notes, not in this
 file.
 
+Recorded after publication: run 49281812352 on the tagged commit `39d6018` succeeded.
+
+- Windows Debug, Release and ASan: 58/58 each; image audit: PASS.
+- The 43 historical check counts are unchanged.
+- Run: https://github.com/LiranOG/Rage-Dynamics/actions/runs/49281812352
+
 ## Final candidate (PUB-01-PUBLISH)
 
 The final candidate adds the GPL-3.0-only license, the engineering changelog, the changelog check and

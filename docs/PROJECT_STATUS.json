@@ -9,7 +9,7 @@
   "latest_milestone": "FFB-03",
   "release_engineering": ["PUB-01", "PUB-01-PUBLISH", "PUB-01-FIX1", "PUB-01-FIX2"],
   "ctest_serial_groups": ["ffb03_threads", "ffb03_pipeline", "ffb03_schema", "ffb03_waits"],
-  "release": {"first_public_version": "0.4.0-alpha", "status_when_frozen": "NOT_YET_PUBLISHED", "distribution": "SOURCE_ONLY", "note": "Publication date, tag, hosted CI and release links are recorded after publication, outside the tagged tree."},
+  "release": {"first_public_version": "0.4.0-alpha", "status": "PUBLISHED_PRERELEASE", "date": "2026-12-14", "tag": "v0.4.0-alpha", "tagged_commit": "39d6018526050ba5f488df75936aa59897bc9c2f", "url": "https://github.com/LiranOG/Rage-Dynamics/releases/tag/v0.4.0-alpha", "hosted_ci": "https://github.com/LiranOG/Rage-Dynamics/actions/runs/49281812352", "distribution": "SOURCE_ONLY", "note": "Recorded after publication in a forward change; the tagged tree reads NOT_YET_PUBLISHED."},
   "official_affiliation": "none",
   "capabilities": {
     "directinput_input_probe": "IMPLEMENTED_INPUT_ONLY",
