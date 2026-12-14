@@ -61,7 +61,7 @@ python scripts/public/check_changelog.py
 python scripts/public/test_check_changelog.py
 ```
 
-All three presets must report 57/57 (or the new total, if your change adds registered tests). See
+All three presets must report 58/58 (or the new total, if your change adds registered tests). See
 [docs/BUILD.md](docs/BUILD.md) and [docs/TESTING.md](docs/TESTING.md).
 
 ## Branches and pull requests

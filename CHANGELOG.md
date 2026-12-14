@@ -41,8 +41,8 @@ Releases, newest first:
 
 | Entry | Kind | Date | Registered CTest groups | Gate |
 |---|---|---|---:|---|
-| Unreleased | Changes after the 0.4.0-alpha candidate | — | — | — |
-| 0.4.0-alpha | First public release (source only) | Pending publication | 57 | Recorded at publication |
+| Unreleased | Changes after the 0.4.0-alpha release | — | — | — |
+| 0.4.0-alpha | First public release (source only) | Pending publication | 58 | Recorded at publication |
 
 Pre-public milestones, in the order the work was done:
 
@@ -63,7 +63,7 @@ Pre-public milestones, in the order the work was done:
 
 ## [Unreleased]
 
-Changes made after the 0.4.0-alpha candidate are listed here until they are released.
+Changes made after the 0.4.0-alpha release are listed here until the next release.
 
 - No changes yet.
 
@@ -100,7 +100,8 @@ The release contains:
 - a simulated steering plant used as test tooling;
 - a mock output pipeline with an owner thread, timed transport, a virtual actuator, a watchdog and
   lease expiry;
-- 57 offline CTest groups for Windows x64 MSVC (Debug, Release and ASan).
+- 58 offline CTest groups for Windows x64 MSVC (Debug, Release and ASan): the 57 historical groups and one
+  wait-precision check added by PUB-01-FIX1.
 
 The release does not contain:
 
@@ -111,8 +112,9 @@ The release does not contain:
 - binaries, installers or drivers.
 
 There is no previous public version. Compared with the private FFB-03 baseline, the following changed:
-publication metadata, documentation, offline checks, the license and the source of the CMake version. No
-algorithm, test registration, fixture or golden file changed.
+publication metadata, documentation, offline checks, the license and the source of the CMake version.
+PUB-01-FIX1 also changed how the mock runtime waits, and appended one test group. No control algorithm,
+historical test registration, fixture or golden file changed.
 
 ### Added
 
@@ -138,6 +140,8 @@ algorithm, test registration, fixture or golden file changed.
     `test_check_changelog.py`.
 - **Continuous integration.** Offline GitHub Actions workflows with read-only permissions and a
   commit-pinned checkout action. A manual workflow runs the GCC supplement.
+- **High-resolution waits.** The mock runtime and its pipeline test use a high-resolution wait on Windows
+  (`core/ffb/output.hpp`), plus the regression group `ffb03_waits` (#58). See PUB-01-FIX1.
 - **Contribution templates.** Issue templates and a pull request template.
 - **Line endings.** `.gitattributes` disables line-ending conversion, so historical CRLF fixtures stay
   byte-identical.
@@ -152,7 +156,10 @@ algorithm, test registration, fixture or golden file changed.
 
 ### Fixed
 
-- No product defect was fixed in this release. Code and tests are identical to the FFB-03 baseline.
+- **PUB-F04, fixed in code.** On the first hosted CI run, `ffb03_pipeline` and `ffb03_schema` failed on
+  the Windows runner. The cause was a 15.625 ms OS timer tick against the runtime's sub-millisecond
+  polling. Fixed by PUB-01-FIX1; see its record under *Work package records*. No other product defect was
+  fixed. Apart from this fix, code and tests are identical to the FFB-03 baseline.
 - Documentation corrections made during release preparation, before the first publication:
   - the PUB-F02 stall count now states 1 stall in 99 ASan executions;
   - the P01-WP01 test count is now recorded as 8 groups;
@@ -212,7 +219,9 @@ history below gives each part in detail.
 - **Output pipeline (implemented; mock):**
   - the lease `L` is the minimum of all source and service expiries;
   - the sink duration `d = q·floor((L − t − g)/q)` uses `g = 1 ms` and `q = 100 µs`;
-  - SPSC rings between producer, owner and actuator threads, plus an independent watchdog.
+  - SPSC rings between producer, owner and actuator threads, plus an independent watchdog;
+  - on Windows, every runtime wait uses a per-thread high-resolution waitable timer, so 250 µs polling does
+    not round up to the OS timer tick (PUB-01-FIX1).
 
   See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -235,6 +244,8 @@ history below gives each part in detail.
   - `schemas/ffb-frame-v2.schema.json`, `ffb-solver-v1.schema.json`, `ffb-event-v1.schema.json` and
     `ffb-output-v1.schema.json`;
   - the telemetry registry `schemas/telemetry-v2.csv`.
+- **Offline FFB API.** `core/ffb/output.hpp` adds `waitUntil`, `waitFor` and `preciseWaitAvailable`.
+  CTest group #58 `ffb03_waits` is appended. Groups #1–#57 keep their names and order.
 - **Hardware.** No force-feedback device is supported. Physical input was verified historically on one
   Thrustmaster T300 RS GT. That verification does not cover any other device.
 - **Breaking changes.** None for users, because there is no earlier release. Contributors who hold private
@@ -256,14 +267,20 @@ history below gives each part in detail.
 - **Final candidate.** It was rebuilt and retested from a fresh extraction with the same commands before
   publication. A file cannot contain the results of testing itself, so those results are in the release
   notes and the private publication record.
-- **Hosted CI.** Not run when this entry was written. Hosted results exist only after GitHub Actions runs
-  on the published commit.
+- **Hosted CI, run 49268019342 on commit `4482fb8`:**
+  - repository checks job: PASS;
+  - Windows job: FAIL. Debug, Release and ASan each passed 55 of 57 groups; `ffb03_pipeline` and
+    `ffb03_schema` failed (PUB-F04), so the image audit did not run.
+
+  The fix is PUB-01-FIX1. The hosted result for the commit that contains the fix is not part of this
+  file.
 - **Physical verification.** None in this release. The historical input-only results are listed under
   P01-WP02 and P01-WP03-R.
 
 ### Performance and resource use
 
-- Release engineering added no runtime code and no new performance claim.
+- Release engineering makes no new performance claim. PUB-01-FIX1 changed only how the mock runtime
+  waits; its wait-precision measurements are in its record.
 - Candidate r2 CTest wall times on the maintainer host (4 parallel jobs):
   - Debug 59.02 s;
   - Release 17.81 s;
@@ -289,7 +306,8 @@ history below gives each part in detail.
   - the uncovered stuck-actuator failure;
   - the 1 kHz availability limitation;
   - PUB-F01: the historical source audit fails on the FFB-03 sources;
-  - PUB-F02: one stall in 99 MSVC ASan executions of the `adapter` group, cause unknown.
+  - PUB-F02: one stall in 99 MSVC ASan executions of the `adapter` group, cause unknown;
+  - PUB-F04: fixed in code by PUB-01-FIX1; hosted verification was pending when this was written.
 - **Canonical register.** [docs/LIMITATIONS.md](docs/LIMITATIONS.md) is the maintained register of open
   findings. This entry does not replace it.
 - **Safety guidance.** The safety pages give engineering guidance. They are not additional license terms
@@ -311,10 +329,119 @@ history below gives each part in detail.
 
 ### Work package records
 
-The work packages in this release were all completed before the first publication. Their detailed records
-are under *Pre-public development history*, below: P00 to PUB-01-PUBLISH. From the next release on, each
-accepted work package adds its record in this section, using the record template in
-[docs/CHANGELOG_ENTRY_TEMPLATE.md](docs/CHANGELOG_ENTRY_TEMPLATE.md).
+The engineering work packages P00 to PUB-01-PUBLISH were completed before the first public commit. Their
+detailed records are under *Pre-public development history*, below.
+
+PUB-01-FIX1 was made after the first public commit and before this release was tagged, so its record is
+here. From the next release on, each accepted work package adds its record to *Unreleased*, using the record
+template in [docs/CHANGELOG_ENTRY_TEMPLATE.md](docs/CHANGELOG_ENTRY_TEMPLATE.md).
+
+#### PUB-01-FIX1 — Hosted CI timer-granularity fix (2026-12-14)
+
+##### Objective and scope
+
+Fix the failure of the first hosted CI run, without changing any control algorithm, fixture or golden
+file:
+
+- run 49268019342, on commit `4482fb8d21614749e66f0a0d82e3d0dc3f13315f`, the first public commit;
+- then add a check that would catch the same failure again.
+
+The owner authorized this code change separately (option A). The commit and push each needed their own
+approval. No hardware, game or FFB-04 work.
+
+##### Delivered work
+
+- **`waitUntil` and `waitFor`** in `core/ffb/output.hpp` and `output.cpp`.
+  - On Windows, each thread uses its own high-resolution waitable timer (`CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`,
+    the same mechanism as `core/timing/scheduler.cpp`), and the wait returns no earlier than its target.
+  - On other platforms, and if the timer cannot be created, it falls back to the standard sleep.
+  - `preciseWaitAvailable()` reports which of the two is in use.
+- **The mock runtime uses it.** Its 250 µs polling (`pause`) and its start-up readiness wait now call it.
+- **The integrated pipeline test uses it** for its lifecycle waits and its 250/500/1,000 Hz pacing.
+- **Not changed:**
+  - the lease, eligibility, solver, detector, session and actuator logic;
+  - `tests/ffb03/owner.cpp`, which passed on the hosted runner.
+- **New regression group `ffb03_waits`**, appended as #58. It runs 200 waits of 250 µs and 200 waits of 1 ms,
+  and requires the median lateness to stay below 2 ms. A 15.625 ms timer tick gives about 16 ms.
+
+##### Interfaces, data and files
+
+- **Changed:**
+  - `core/ffb/output.hpp`, `core/ffb/output.cpp`: new functions `waitUntil`, `waitFor`, `preciseWaitAvailable`;
+  - `tests/ffb03/integration.cpp`: new mode `waits`;
+  - `CMakeLists.txt`: one `add_test`, appended after the 57 historical groups.
+- **Registered groups.** 58 per preset. Groups #1–#57 keep their names and order. `build.ps1` and CI now
+  expect 58.
+- **Documentation updated:** README, TESTING, BUILD, ARCHITECTURE, LIMITATIONS, EVIDENCE_SUMMARY,
+  PROJECT_STATUS, CONTRIBUTING and the PR template.
+- **Compatibility.** No schema, configuration, CLI or output-record change. The new Windows imports are
+  `CreateWaitableTimerExW`, `SetWaitableTimer`, `WaitForSingleObject` and `CloseHandle`. None of them is a
+  device or output API, and the image audit's banned list is unchanged.
+
+##### Defects, findings and corrections
+
+**PUB-F04.** On GitHub's `windows-2022` runner, `ffb03_pipeline` (#56) and `ffb03_schema` (#57) failed in
+Debug, Release and ASan with `pipe.step(healthy,{},f.in,f.telFrame) line 122`. The other 55 groups passed
+in each preset. `ffb03_schema` failed only because it runs the same executable.
+
+| Step | Finding |
+|---|---|
+| Observation | On the runner, the stop-to-expiry interval was about 15.6 ms. This shows a default OS timer tick of 15.625 ms, so 250 µs and 1 ms sleeps lasted about 15.6 ms each. The maintainer host sleeps about 1.6 ms for a 1 ms request. |
+| Mechanism | The runtime's start-up and polling then exceed its 20–50 ms lease and service budgets, and the first command is refused. The pipeline fails closed; the test assertion then fails. |
+| Reproduction | Rounding every sleep up to 15.625 ms ticks in a scratch copy of the unfixed code: 3/3 failures at line 122. With a 1 µs tick: 3/3 passes. Limiting the process to 1 or 2 cores alone: 8/8 passes. |
+| Not isolated | Which check refused the command: acceptance or publication. |
+
+##### Verification
+
+Software and mock only, on the maintainer host. Debug builds of a scratch copy of the fixed code:
+
+| Condition | Result |
+|---|---|
+| Fixed code, every remaining ordinary sleep rounded to 15.625 ms | `pipeline` 3/3 pass (8 lifecycle rows, 6 benchmark rows); `waits` 3/3 pass; `ffb03_oracle` and `ffb03_threads` pass |
+| Negative control: precise path disabled, same emulation | `waits` fails (median lateness 16.1 ms); `pipeline` fails at line 122, as on the runner |
+| Precise path enabled (control for the line above) | Both pass |
+
+The full local regression of the final candidate, and the hosted CI run of the commit that contains this
+fix, happened after this file was written. Their results are in the release notes and the private
+publication record.
+
+##### Measurements
+
+Wait lateness on the maintainer host, from `ffb03_waits` and medians over 200 waits:
+
+| Request | Median | p90 | Maximum |
+|---|---:|---:|---:|
+| 250 µs | about 0.25 ms | about 0.27–0.28 ms | below 0.9 ms |
+| 1 ms | about 0.50–0.51 ms | about 0.57–0.66 ms | about 0.9–1.1 ms |
+
+With the precise path disabled under a 15.625 ms tick, the median for a 250 µs request was 16.1 ms. These
+are host timings. They are not latency or real-time claims.
+
+##### Safety and authorization
+
+- Owner authorization: option A, given in chat.
+- Offline and mock only. No device, effect or output code.
+- No timer-resolution or priority call. `source_guard` still forbids `timeBeginPeriod`,
+  `NtSetTimerResolution` and `SetPriorityClass`.
+- Fail-closed behaviour is unchanged. If the precise timer cannot be created, the runtime still refuses
+  commands it cannot serve in time, and `ffb03_waits` fails visibly.
+
+##### Limitations and carried items
+
+- When this entry was written, it was not yet known whether the hosted runner passes with the fix. The CI
+  run of the commit that contains this entry decides that.
+- High-resolution timers improve granularity. They give no real-time guarantee.
+- Still open: the 1 kHz availability limitation, PUB-F02 and every other item in
+  [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+##### Gate result
+
+| Gate | Result |
+|---|---|
+| Local verification | PASS for the scoped checks above |
+| Hosted verification | Pending when written |
+| Tag and release | Not created while hosted CI is not green |
+
 
 ## Pre-public development history (internal milestones, not releases)
 

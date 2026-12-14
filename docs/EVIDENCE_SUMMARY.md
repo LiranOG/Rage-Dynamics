@@ -21,6 +21,21 @@ mock unless it says "physical input".
 
 Remote CI results do not exist until the repository is published and a workflow has actually run.
 
+## First hosted CI run and PUB-01-FIX1
+
+Run 49268019342, on the first public commit `4482fb8`:
+
+- **Repository checks.** PASS.
+- **Windows MSVC.** Debug, Release and ASan each passed 55 of 57 groups. `ffb03_pipeline` and
+  `ffb03_schema` failed because the runner's ordinary sleeps last about 15.6 ms (PUB-F04).
+- **Reproduction.** On the maintainer host, rounding sleeps up to 15.625 ms reproduced the failure (3/3).
+  A 1 µs tick passed (3/3).
+- **Fix.** PUB-01-FIX1 moved the runtime's waits to a high-resolution timer and added `ffb03_waits`.
+- **Fix under the same emulation.** The pipeline passed 3/3. With the precise path disabled, both the
+  pipeline and `ffb03_waits` failed, so the check works.
+
+The hosted result of the commit that contains the fix is published in the release notes, not in this file.
+
 ## Final candidate (PUB-01-PUBLISH)
 
 The final candidate adds the GPL-3.0-only license, the engineering changelog, the changelog check and

@@ -11,7 +11,7 @@
 
 ## Tests
 
-- [ ] `scripts/public/build.ps1` passes for debug, release and asan (state the totals): <!-- 57/57 x3 -->
+- [ ] `scripts/public/build.ps1` passes for debug, release and asan (state the totals): <!-- 58/58 x3 -->
 - [ ] `check_public_tree.py`, `check_version.py`, `source_guard.py`, `check_changelog.py` and `test_check_changelog.py` pass.
 - [ ] Safety-relevant changes include a test that fails before and passes after.
 

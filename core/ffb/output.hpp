@@ -164,6 +164,13 @@ using Clock=std::chrono::steady_clock;
 inline Ns stamp() noexcept {
     return Ns(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now().time_since_epoch()).count());
 }
+// PUB-F04. Ordinary sleeps round up to the OS timer tick, 15.625 ms by default on Windows Server, which is far
+// coarser than this runtime's 250 us polling and its 20-50 ms lease budgets. On Windows every runtime wait uses a
+// per-thread high-resolution waitable timer instead; elsewhere the standard sleep is used. Returns no earlier
+// than t. If the timer is unavailable the ordinary sleep is used and the runtime fails closed on coarse hosts.
+void waitUntil(Clock::time_point t) noexcept;
+inline void waitFor(Ns d) noexcept { waitUntil(Clock::now()+std::chrono::nanoseconds(d)); }
+bool preciseWaitAvailable() noexcept;
 class Runtime final {
     const Id epoch_;
     const Faults faults_;

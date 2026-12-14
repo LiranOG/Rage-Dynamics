@@ -124,9 +124,9 @@ void pipelineLifecycle(const Config& cfg) {
         else {
             auto limit=Clock::now()+std::chrono::milliseconds(100);
             while(!pipe.committed() && pipe.active() && Clock::now()<limit)
-                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                waitFor(ms);
             VERIFY(pipe.committed());
-            if(i==5) std::this_thread::sleep_for(std::chrono::milliseconds(40));
+            if(i==5) waitFor(40*ms);
             if(i==6 || i==7) {
                 if(i==6) f.in.velocity+=.1;
                 Signals signals=healthy; signals.paused=i==7;
@@ -141,7 +141,7 @@ void pipelineLifecycle(const Config& cfg) {
         std::cout<<"LIFE,"<<i<<','<<r->epoch<<','<<r->count<<','<<r->requested<<','<<r->expired<<','
                  <<r->ack.at<<','<<r->ack.command<<','<<r->confirmed()<<','<<int(r->life)<<'\n';
         VERIFY(!pipe.begin(1,healthy,f.caps,f.in,f.telFrame));
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        waitFor(ms);
         Fixture fresh(2,stamp());
         const bool ok=pipe.begin(2,healthy,fresh.caps,fresh.in,fresh.telFrame);
         VERIFY(ok==(i!=1 && i!=3 && i!=4));
@@ -160,7 +160,7 @@ void benchmark(const Config& cfg,unsigned rate,int trial) {
     const auto before=allocations.load();
     for(unsigned i=0;i<100;++i) {
         const auto target=begin+std::chrono::nanoseconds((i+1)*(second/rate));
-        std::this_thread::sleep_until(target);
+        waitUntil(target);
         const auto now=stamp();
         const auto lag=Ns(std::chrono::duration_cast<std::chrono::nanoseconds>(Clock::now()-target).count());
         worst=std::max(lag,worst);
@@ -200,9 +200,28 @@ void benchmark(const Config& cfg,unsigned rate,int trial) {
     VERIFY(allocs==0);
 }
 }
+// PUB-F04 regression check: waits must not round up to a coarse OS timer tick (15.625 ms on Windows Server).
+// The median lateness of short waits must stay far below one such tick on every supported host.
+void waits() {
+    VERIFY(preciseWaitAvailable());
+    for (const Ns request:{Ns(250'000),ms}) {
+        std::array<Ns,200> late{};
+        for (auto& l:late) {
+            const auto target=Clock::now()+std::chrono::nanoseconds(request);
+            waitUntil(target);
+            const auto now=Clock::now();
+            VERIFY(now>=target);
+            l=Ns(std::chrono::duration_cast<std::chrono::nanoseconds>(now-target).count());
+        }
+        std::sort(late.begin(),late.end());
+        std::cout<<"WAIT,"<<request<<','<<late[late.size()/2]<<','<<late[late.size()*9/10]<<','<<late.back()<<'\n';
+        VERIFY(late[late.size()/2]<2*ms);
+    }
+}
 int main(int argc,char** argv) try {
     VERIFY(argc==2);
     if(std::string_view(argv[1])=="replay03") replay();
+    else if(std::string_view(argv[1])=="waits") waits();
     else if(std::string_view(argv[1])=="pipeline") {
         Config cfg;
         pipelineLifecycle(cfg);

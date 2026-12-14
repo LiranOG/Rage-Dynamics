@@ -95,6 +95,6 @@ pipeline.
 
 | Platform | Status |
 |---|---|
-| Windows x64, MSVC (VS 2022 toolset 14.4x), Ninja | Full CMake project, all 57 groups |
+| Windows x64, MSVC (VS 2022 toolset 14.4x), Ninja | Full CMake project, all 58 groups |
 | Linux, GCC (C++20) | Supplementary offline subsets only, via `scripts/ffb02_portable.sh` and `tests/ffb03/portable.sh`. Not a supported runtime. |
 | Other | Not supported |

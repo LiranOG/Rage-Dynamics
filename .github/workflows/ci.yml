@@ -48,4 +48,4 @@ jobs:
           persist-credentials: false
       - name: Build and run the offline test suite
         shell: pwsh
-        run: ./scripts/public/build.ps1 -Label ci -ExpectedTests 57 -ImageAudit
+        run: ./scripts/public/build.ps1 -Label ci -ExpectedTests 58 -ImageAudit

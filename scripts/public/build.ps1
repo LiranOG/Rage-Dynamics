@@ -23,14 +23,14 @@
 .EXAMPLE
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label local1
 .EXAMPLE
-  pwsh -NoProfile -File scripts/public/build.ps1 -Label ci -Presets release -ExpectedTests 57
+  pwsh -NoProfile -File scripts/public/build.ps1 -Label ci -Presets release -ExpectedTests 58
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]{1,40}$')][string]$Label,
     [ValidateSet('debug', 'release', 'asan')][string[]]$Presets = @('debug', 'release', 'asan'),
     [ValidateRange(1, 64)][int]$Jobs = 4,
-    [ValidateRange(0, 1000)][int]$ExpectedTests = 57,
+    [ValidateRange(0, 1000)][int]$ExpectedTests = 58,
     # Timeout for tests that do not set their own TIMEOUT property. Those groups historically finish in
     # under 15 s; a bounded default turns a stalled test into a recorded failure instead of a long wait.
     [ValidateRange(60, 3600)][int]$DefaultTestTimeout = 600,

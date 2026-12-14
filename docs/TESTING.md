@@ -11,7 +11,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1
 ```
 
 or, in an x64 developer shell, `ctest --preset debug` (and `release`, `asan`) after building. A complete run
-registers **57** CTest groups per preset. Registration order is historical and must be preserved: new groups
+registers **58** CTest groups per preset: the 57 historical groups and `ffb03_waits`. Registration order is historical and must be preserved: new groups
 go at the end.
 
 ## Groups
@@ -29,6 +29,7 @@ go at the end.
 | 50–52 | `ffb03_development`, `ffb03_held`, `ffb03_matrix` | `rd_numeric` | Growth monitor development and held-out sets, damping eligibility matrix |
 | 53–54 | `ffb03_oracle`, `ffb03_threads` | `rd_owner` | Lease and owner oracle, thread ownership and watchdog |
 | 55–57 | `ffb03_replay03`, `ffb03_pipeline`, `ffb03_schema` | `rd_pipeline`, Python | Integrated mock pipeline, replay rejections, output record schema |
+| 58 | `ffb03_waits` | `rd_pipeline` | PUB-01-FIX1 regression check: the median lateness of 250 µs and 1 ms waits must stay below 2 ms, far below a 15.625 ms OS timer tick |
 
 ## Additional offline checks
 

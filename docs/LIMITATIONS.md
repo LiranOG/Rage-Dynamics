@@ -30,6 +30,7 @@ form. Numbers refer to the synthetic test sets and host runs named here; they do
 | E-4 stuck actuator | Containment | **Uncovered** | With a stuck virtual actuator, demand stays nonzero, no zero is confirmed and re-arm is denied. Containment holds only where actuator expiry is enforceable. |
 | E-5 availability | Concurrency | Open | A later 1 kHz Release stress trial closed early after 38 applications. No hard deadline or race-freedom guarantee. |
 | PUB-F01 | Tooling | Open (historical tool), mitigated | The historical guard `scripts/audit.py` exits non-zero on this tree. It flags 17 lines with the identifier `start` that FFB-03's memory-only runtime introduced. The script and the core code are unchanged. `scripts/public/source_guard.py` applies the same rules with a narrow, documented exception and is the guard used by CI. |
+| PUB-F04 | Host timing | Fixed in code; hosted verification pending when written | On GitHub's `windows-2022` runner, ordinary sleeps last about 15.6 ms (the default OS timer tick). The mock runtime's 250 µs polling and 20–50 ms budgets then fail closed, and `ffb03_pipeline` and `ffb03_schema` failed. PUB-01-FIX1 routes the runtime's waits through a high-resolution waitable timer and adds `ffb03_waits` (#58). If that timer is unavailable, the runtime fails closed on coarse-timer hosts and `ffb03_waits` reports it. Not a real-time guarantee. |
 | PUB-F02 | Test infrastructure | Open, cause unknown | During PUB-01 release verification, one MSVC ASan run of the `adapter` group stalled at process start. The group is `rd_hardening` with an injected device double, so there is no device access. At the stall there was one thread and no user-mode CPU. The run was terminated and is recorded as a failure. Over PUB-01 there was **1 stall in 99 MSVC ASan executions of `adapter`**: four full-suite ASan runs (one of them the stalled run) and 95 stress repeats (40 sequential, 40 four-way parallel, 15 CTest repeats). The other 98 passed. Debug and Release executions are not counted. A later passing run does not show that the cause is fixed. `scripts/public/build.ps1` applies a 600 s default test timeout, so a stall fails instead of waiting. See [EVIDENCE_SUMMARY.md](EVIDENCE_SUMMARY.md). |
 
 ## Evidence limits by gate (FFB-03, offline)
@@ -48,6 +49,7 @@ form. Numbers refer to the synthetic test sets and host runs named here; they do
   afterwards. 69 producer wake-ups were at least one period late. Debug and ASan runs showed 594/600 with
   68 and 64 late wake-ups. These are host timings only.
 - **Regression.** 57 of 57 CTest groups passed in MSVC Debug, Release and ASan in FFB-03 and again in PUB-01.
+  PUB-01-FIX1 appended an eighth FFB-03 group, `ffb03_waits`, so a full run now registers 58.
   GCC portable and TSan runs are supplements, not full platform support.
 
 ## Things that were never tested

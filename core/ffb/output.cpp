@@ -1,17 +1,64 @@
 #include "output.hpp"
+#include <algorithm>
+#ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
 #ifdef RD_TEST_TIMING
 #include "tests/ffb03/cpu.hpp"
 #endif
 
 namespace rd::ffb::offline {
 namespace {
+#ifdef _WIN32
+struct PreciseTimer {
+    HANDLE handle=CreateWaitableTimerExW(nullptr,nullptr,CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                         TIMER_MODIFY_STATE|SYNCHRONIZE);
+    PreciseTimer()=default;
+    PreciseTimer(const PreciseTimer&)=delete;
+    PreciseTimer& operator=(const PreciseTimer&)=delete;
+    ~PreciseTimer() { if (handle) CloseHandle(handle); }
+};
+PreciseTimer& preciseTimer() noexcept {
+    thread_local PreciseTimer timer;
+    return timer;
+}
+#endif
 // Absolute polling deadlines. Skip missed slots rather than spinning to catch up.
 void pause(Clock::time_point& next, Ns delay=0) noexcept {
     next += std::chrono::microseconds(250);
     const auto now=Clock::now();
     if (next<=now) next=now+std::chrono::microseconds(250);
-    std::this_thread::sleep_until(next+std::chrono::nanoseconds(delay));
+    waitUntil(next+std::chrono::nanoseconds(delay));
 }
+}
+bool preciseWaitAvailable() noexcept {
+#ifdef _WIN32
+    return preciseTimer().handle!=nullptr;
+#else
+    return true;
+#endif
+}
+void waitUntil(Clock::time_point t) noexcept {
+#ifdef _WIN32
+    if (const HANDLE timer=preciseTimer().handle) {
+        for (;;) {
+            const auto left=std::chrono::duration_cast<std::chrono::nanoseconds>(t-Clock::now()).count();
+            if (left<=0) return;
+            LARGE_INTEGER due{};
+            due.QuadPart=-std::max<long long>(1,(left+99)/100);
+            const auto bound=DWORD(std::min<long long>(left/1000000+1000,60000));
+            if (!SetWaitableTimer(timer,&due,0,nullptr,nullptr,FALSE) ||
+                WaitForSingleObject(timer,bound)!=WAIT_OBJECT_0) break;
+        }
+    }
+#endif
+    std::this_thread::sleep_until(t);
 }
 std::unique_ptr<Runtime> Runtime::start(Id epoch, Faults f, unsigned failAt) noexcept {
     if (!sequence(epoch) || std::max({f.ownerDelay,f.watchDelay,f.transportDelay})>100*ms) return {};
@@ -28,7 +75,7 @@ std::unique_ptr<Runtime> Runtime::start(Id epoch, Faults f, unsigned failAt) noe
         auto until=Clock::now()+std::chrono::seconds(1);
         while (r->ready_.load()!=3) {
             if (Clock::now()>=until) return {};
-            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            waitFor(100'000); // 100 us
         }
         return r;
     } catch (...) { return {}; }

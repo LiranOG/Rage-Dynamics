@@ -7,7 +7,7 @@
   "license": "GPL-3.0-only",
   "license_file_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
   "latest_milestone": "FFB-03",
-  "release_engineering": ["PUB-01", "PUB-01-PUBLISH"],
+  "release_engineering": ["PUB-01", "PUB-01-PUBLISH", "PUB-01-FIX1"],
   "release": {"first_public_version": "0.4.0-alpha", "status_when_frozen": "NOT_YET_PUBLISHED", "distribution": "SOURCE_ONLY", "note": "Publication date, tag, hosted CI and release links are recorded after publication, outside the tagged tree."},
   "official_affiliation": "none",
   "capabilities": {
@@ -51,7 +51,8 @@
     {"id": "STUCK_ACTUATOR", "status": "UNCOVERED"},
     {"id": "HOST_AVAILABILITY_1KHZ", "status": "OPEN"},
     {"id": "PUB-F01", "status": "OPEN_HISTORICAL_TOOL_MITIGATED_BY_SOURCE_GUARD"},
-    {"id": "PUB-F02", "status": "OPEN_CAUSE_UNKNOWN"}
+    {"id": "PUB-F02", "status": "OPEN_CAUSE_UNKNOWN"},
+    {"id": "PUB-F04", "status": "FIXED_IN_CODE_PUB-01-FIX1_HOSTED_VERIFICATION_PENDING_WHEN_WRITTEN"}
   ],
   "evidence": {
     "e1_heldout_growing_detected": [36, 36],
@@ -61,7 +62,8 @@
     "e2_eligible_configurations": [3, 72],
     "e5_late_stress_trial_applications_before_early_close": 38,
     "integrated_release_run": {"accepted": 600, "applied": 593, "pending_discarded": 7, "late_wakeups": 69},
-    "ctest_groups_per_preset": 57,
+    "ctest_groups_per_preset": 58,
+    "ctest_historical_groups": 57,
     "ctest_presets": ["debug", "release", "asan"],
     "pub_f02_asan_adapter_executions": 99,
     "pub_f02_stalls": 1,

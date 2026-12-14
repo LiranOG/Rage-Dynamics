@@ -20,7 +20,7 @@ Windows SDK and are linked only into the input probe and its test harness.
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label run1
 ```
 
-Options: `-Presets debug,release,asan` (default: all three), `-Jobs 4`, `-ExpectedTests 57`,
+Options: `-Presets debug,release,asan` (default: all three), `-Jobs 4`, `-ExpectedTests 58`,
 `-DefaultTestTimeout 600` (seconds, for groups without their own CTest `TIMEOUT`), and `-ImageAudit` to run
 the binary import and symbol audit (`scripts/ffb03_images.py`) after all three presets pass.
 

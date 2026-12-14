@@ -81,7 +81,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1
 
 The wrapper finds Visual Studio with `vswhere`, imports the x64 developer environment for that process
 only, builds the `debug`, `release` and `asan` presets into fresh `out/first-*` directories and runs the
-offline test suite. Expect **57 of 57** CTest groups to pass in each preset. Use a new `-Label` for every
+offline test suite. Expect **58 of 58** CTest groups to pass in each preset. Use a new `-Label` for every
 run. Already in an x64 Developer PowerShell? Plain presets work too:
 
 ```powershell
@@ -107,9 +107,9 @@ The probe has a deterministic mock mode. It touches no device.
 
 ## Tests
 
-`ctest` runs 57 registered groups per preset: contract, telemetry, timing and safety tests; mock CLI
+`ctest` runs 58 registered groups per preset: contract, telemetry, timing and safety tests; mock CLI
 tests; the FFB-02 solver, sweep and held-out detector sets; and the FFB-03 numeric, ownership, watchdog,
-pipeline and replay groups. They are offline and hardware-free. Test results are host measurements of
+pipeline and replay groups; and a wait-precision check. They are offline and hardware-free. Test results are host measurements of
 mock software only. See [docs/TESTING.md](docs/TESTING.md).
 
 ## Safety and limitations
