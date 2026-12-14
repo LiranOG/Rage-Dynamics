@@ -7,7 +7,8 @@
   "license": "GPL-3.0-only",
   "license_file_sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
   "latest_milestone": "FFB-03",
-  "release_engineering": ["PUB-01", "PUB-01-PUBLISH", "PUB-01-FIX1"],
+  "release_engineering": ["PUB-01", "PUB-01-PUBLISH", "PUB-01-FIX1", "PUB-01-FIX2"],
+  "ctest_serial_groups": ["ffb03_threads", "ffb03_pipeline", "ffb03_schema", "ffb03_waits"],
   "release": {"first_public_version": "0.4.0-alpha", "status_when_frozen": "NOT_YET_PUBLISHED", "distribution": "SOURCE_ONLY", "note": "Publication date, tag, hosted CI and release links are recorded after publication, outside the tagged tree."},
   "official_affiliation": "none",
   "capabilities": {
@@ -52,7 +53,9 @@
     {"id": "HOST_AVAILABILITY_1KHZ", "status": "OPEN"},
     {"id": "PUB-F01", "status": "OPEN_HISTORICAL_TOOL_MITIGATED_BY_SOURCE_GUARD"},
     {"id": "PUB-F02", "status": "OPEN_CAUSE_UNKNOWN"},
-    {"id": "PUB-F04", "status": "FIXED_IN_CODE_PUB-01-FIX1_HOSTED_VERIFICATION_PENDING_WHEN_WRITTEN"}
+    {"id": "PUB-F04", "status": "FIXED_PUB-01-FIX1_CONFIRMED_HOSTED_RUN_49274512868"},
+    {"id": "PUB-F05", "status": "OPEN_RUNTIME_AVAILABILITY_LIMITATION_CI_MITIGATED_BY_RUN_SERIAL"},
+    {"id": "PUB-F06", "status": "OPEN_OBSERVATION_GUIDED_CAPTURE_STARVATION_FAIL_CLOSED_IN_2_CORE_EMULATION_ONLY"}
   ],
   "evidence": {
     "e1_heldout_growing_detected": [36, 36],

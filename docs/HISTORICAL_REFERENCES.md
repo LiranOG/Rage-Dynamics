@@ -21,7 +21,8 @@ Milestone IDs name work packages. They are not version numbers.
 | FFB-03 | Mock output pipeline, lease, watchdog, eligibility |
 | PUB-01 | Public release engineering, local preparation |
 | PUB-01-PUBLISH | License adoption (GPL-3.0-only), engineering changelog and publication |
-| PUB-F01 … PUB-F03 | Findings recorded during public release engineering. See [LIMITATIONS.md](LIMITATIONS.md). |
+| PUB-01-FIX1, PUB-01-FIX2 | Hosted-CI fixes before the first release: high-resolution waits, and serial scheduling of the timing groups |
+| PUB-F01 … PUB-F06 | Findings recorded during public release engineering. See [LIMITATIONS.md](LIMITATIONS.md). |
 
 ## Glossary
 

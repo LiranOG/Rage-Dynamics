@@ -158,7 +158,10 @@ historical test registration, fixture or golden file changed.
 
 - **PUB-F04, fixed in code.** On the first hosted CI run, `ffb03_pipeline` and `ffb03_schema` failed on
   the Windows runner. The cause was a 15.625 ms OS timer tick against the runtime's sub-millisecond
-  polling. Fixed by PUB-01-FIX1; see its record under *Work package records*. No other product defect was
+  polling. Fixed by PUB-01-FIX1, and confirmed on the runner by the next hosted run. See its record under
+  *Work package records*.
+- **PUB-F05, mitigated in CI.** Under ASan, parallel tests could starve the live-thread timing groups.
+  PUB-01-FIX2 runs those four groups serially. The underlying availability limitation is not resolved. No other product defect was
   fixed. Apart from this fix, code and tests are identical to the FFB-03 baseline.
 - Documentation corrections made during release preparation, before the first publication:
   - the PUB-F02 stall count now states 1 stall in 99 ASan executions;
@@ -246,6 +249,8 @@ history below gives each part in detail.
   - the telemetry registry `schemas/telemetry-v2.csv`.
 - **Offline FFB API.** `core/ffb/output.hpp` adds `waitUntil`, `waitFor` and `preciseWaitAvailable`.
   CTest group #58 `ffb03_waits` is appended. Groups #1–#57 keep their names and order.
+- **Test scheduling.** `ffb03_threads`, `ffb03_pipeline`, `ffb03_schema` and `ffb03_waits` carry the CTest
+  property `RUN_SERIAL` (PUB-01-FIX2).
 - **Hardware.** No force-feedback device is supported. Physical input was verified historically on one
   Thrustmaster T300 RS GT. That verification does not cover any other device.
 - **Breaking changes.** None for users, because there is no earlier release. Contributors who hold private
@@ -272,7 +277,14 @@ history below gives each part in detail.
   - Windows job: FAIL. Debug, Release and ASan each passed 55 of 57 groups; `ffb03_pipeline` and
     `ffb03_schema` failed (PUB-F04), so the image audit did not run.
 
-  The fix is PUB-01-FIX1. The hosted result for the commit that contains the fix is not part of this
+  The fix is PUB-01-FIX1.
+- **Hosted CI, run 49274512868 on commit `d7a2114` (PUB-01-FIX1):**
+  - repository checks job: PASS;
+  - Windows Debug and Release: 58/58;
+  - Windows ASan: 57/58; `ffb03_pipeline` failed once at line 191 (PUB-F05);
+  - `ffb03_waits` passed in all presets.
+
+  PUB-01-FIX2 followed. The hosted result for the commit that contains PUB-01-FIX2 is not part of this
   file.
 - **Physical verification.** None in this release. The historical input-only results are listed under
   P01-WP02 and P01-WP03-R.
@@ -307,7 +319,10 @@ history below gives each part in detail.
   - the 1 kHz availability limitation;
   - PUB-F01: the historical source audit fails on the FFB-03 sources;
   - PUB-F02: one stall in 99 MSVC ASan executions of the `adapter` group, cause unknown;
-  - PUB-F04: fixed in code by PUB-01-FIX1; hosted verification was pending when this was written.
+  - PUB-F04: fixed by PUB-01-FIX1 and confirmed on the hosted runner;
+  - PUB-F05: availability under parallel load; mitigated in CI by PUB-01-FIX2; the limitation remains;
+  - PUB-F06: an intermittent `guided` failure, seen only in a harsh 2-core emulation; CPU starvation of
+    its 250 Hz calibration capture makes the quality gate reject the pose (fail-closed).
 - **Canonical register.** [docs/LIMITATIONS.md](docs/LIMITATIONS.md) is the maintained register of open
   findings. This entry does not replace it.
 - **Safety guidance.** The safety pages give engineering guidance. They are not additional license terms
@@ -441,6 +456,133 @@ are host timings. They are not latency or real-time claims.
 | Local verification | PASS for the scoped checks above |
 | Hosted verification | Pending when written |
 | Tag and release | Not created while hosted CI is not green |
+
+#### PUB-01-FIX2 — CI test isolation for live-thread timing groups (2026-12-14)
+
+##### Objective and scope
+
+Make the second hosted CI run reliable without weakening any test. Run 49274512868, on commit `d7a2114`,
+failed once under ASan with `r.count && accepted line 191` in `ffb03_pipeline`. The owner authorized local
+preparation of this change and of candidate r5 only. The commit and push need a separate approval.
+
+This is a **CI reliability improvement, not a fix of the runtime availability limitation**. That
+limitation stays open.
+
+##### Delivered work
+
+- **`RUN_SERIAL TRUE`.** One `set_tests_properties` line in `CMakeLists.txt` sets this property for the
+  four live-thread timing groups: `ffb03_threads`, `ffb03_pipeline`, `ffb03_schema` and `ffb03_waits`.
+  CTest then runs each of them while no other test runs.
+- **Unchanged:**
+  - every assertion, threshold, lease, budget, timeout and fixture;
+  - test order and names;
+  - the runtime code;
+  - the CI requirement of 58 groups in Debug, Release and ASan, plus the image audit.
+- **Stress coverage kept:**
+  - the in-test stress (`safety_stress`, the 1,000 Hz trials of `ffb03_threads`, the multi-rate and
+    held-out sets) runs as before;
+  - cross-test contention is no longer produced by the CI schedule itself, so it is documented as a
+    separate manual contention procedure in `docs/TESTING.md`;
+  - the contention evidence is preserved in the private record.
+
+##### Interfaces, data and files
+
+- **Changed:** `CMakeLists.txt` (one test-property line, with comments).
+- **Documentation:** CHANGELOG, LIMITATIONS, TESTING, EVIDENCE_SUMMARY, HISTORICAL_REFERENCES and
+  PROJECT_STATUS.
+- **Compatibility.** No API, schema, configuration, CLI or output change. Still 58 groups. A full run now
+  takes a little longer, because four groups no longer overlap with others.
+
+##### Defects, findings and corrections
+
+- **PUB-F04, confirmed fixed on the hosted runner** (run 49274512868, `d7a2114`):
+  - Debug and Release: 58/58;
+  - `ffb03_waits` passed in all three presets on `windows-2022`, with a median lateness of 0.32 ms for a
+    250 µs request;
+  - the line-122 failure did not recur.
+- **PUB-F05, new: availability under parallel load.** In the same run's ASan preset, `ffb03_pipeline`
+  failed once: the first 250 Hz benchmark trial accepted or applied nothing, and the pipeline failed
+  closed. `ffb03_schema` runs the same scenario and passed in that run.
+
+  Local reproduction with r4 ASan, pinned to 2 cores:
+
+  | Condition | Result |
+  |---|---|
+  | Four concurrent `rd_pipeline pipeline` instances | 7 of 24 failed closed |
+  | One instance at a time | 16 of 16 passed |
+
+  Cause: CPU starvation of the runtime's threads by concurrently running tests. This is an instance of
+  the documented host-availability limitation.
+- **PUB-F06, observation.** In a deliberately harsh emulation (the full ASan suite, `ctest -j 4`, pinned
+  to 2 cores), the historical input-hardening group `guided` (#20) failed in 2 of 6 runs, both with and
+  without `RUN_SERIAL`.
+  - It never failed on the hosted runner (2 runs) or in normal local runs.
+  - A later run of candidate r5 captured the detail. The scripted capture samples at 250 Hz over a 100 ms
+    window. Under CPU starvation, 21–22 of its 25 scheduled slots were missed. The "insufficient samples"
+    quality gate then rejected every pose, and the test failed.
+  - This is the same starvation mechanism as PUB-F05. The calibration failed closed, and nothing was
+    accepted from too few samples.
+  - No change was made to the test.
+
+##### Verification
+
+Local emulation, in scratch copies: the full ASan suite, `ctest -j 4`, pinned to 2 cores, three runs of
+each variant.
+
+| Variant | Runs where the four timing groups failed |
+|---|---|
+| As published | 2 of 3 |
+| With `RUN_SERIAL` | 0 of 3 |
+
+`guided` failed once in each variant.
+
+Candidate r5 has the same code and test files as this tree. Two runs on it:
+
+- **Pinned full ASan suite, 3 runs.** 0 failures of the four timing groups. `guided` failed 1 of 3, with
+  the detail described above.
+- **Separate contention procedure** (four concurrent `rd_pipeline pipeline` instances on 2 cores, 3
+  rounds). 0 of 12 runs failed closed in that session, against 7 of 24 in an earlier session with the
+  same code. The effect is intermittent.
+
+These are emulation results, not hosted results. The full local regression of the final candidate, and its
+hosted CI run, are recorded outside this file.
+
+##### Measurements
+
+- Hosted run 49274512868, CTest wall times: Debug 95.87 s, Release 9.46 s, ASan 89.83 s.
+- `ffb03_waits` on the runner, median lateness:
+
+  | Preset | 250 µs request | 1 ms request |
+  |---|---:|---:|
+  | Debug | 0.321 ms | 0.071 ms |
+  | Release | 0.329 ms | 0.170 ms |
+  | ASan | 0.318 ms | 0.068 ms |
+
+These are host timings, not performance claims.
+
+##### Safety and authorization
+
+- Owner authorization: local preparation of PUB-01-FIX2 and r5 only.
+- Offline and mock only.
+- No assertion, threshold or safety constraint was weakened, and no CI requirement was reduced.
+- Fail-closed behaviour is unchanged.
+
+##### Limitations and carried items
+
+- **PUB-F05 stays open as a runtime limitation.** With `RUN_SERIAL`, the CI no longer starves the timing
+  groups through its own parallelism. Other load on a shared runner can still cause failures, and a
+  failure there would be a real availability signal.
+- **PUB-F06 is open.** Its mechanism is CPU starvation of the 250 Hz capture schedule, seen only in a
+  2-core emulation. No change was made.
+- **Hosted result of the r5 change:** unknown when written.
+
+##### Gate result
+
+| Gate | Result |
+|---|---|
+| Local preparation | Complete; the r5 verification is recorded separately |
+| Hosted verification | Pending |
+| Tag and release | Not created |
 
 
 ## Pre-public development history (internal milestones, not releases)

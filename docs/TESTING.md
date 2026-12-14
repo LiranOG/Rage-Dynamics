@@ -31,6 +31,22 @@ go at the end.
 | 55–57 | `ffb03_replay03`, `ffb03_pipeline`, `ffb03_schema` | `rd_pipeline`, Python | Integrated mock pipeline, replay rejections, output record schema |
 | 58 | `ffb03_waits` | `rd_pipeline` | PUB-01-FIX1 regression check: the median lateness of 250 µs and 1 ms waits must stay below 2 ms, far below a 15.625 ms OS timer tick |
 
+### Scheduling and stress coverage
+
+`ffb03_threads`, `ffb03_pipeline`, `ffb03_schema` and `ffb03_waits` are registered with `RUN_SERIAL`. CTest runs
+each of them while no other test runs (PUB-01-FIX2, PUB-F05). This isolates CI from self-inflicted CPU
+contention. It does not change any assertion or threshold, and it does not resolve the availability
+limitation.
+
+The in-test stress is unchanged: `safety_stress`, the 1,000 Hz trials of `ffb03_threads`, and the multi-rate
+and held-out sets.
+
+Cross-test contention is covered by a separate manual procedure. From an x64 developer shell, start four
+concurrent `out/<label>-asan/rd_pipeline.exe pipeline` processes, optionally pinned to two cores. The
+expected outcome is that some runs fail closed (`line 122` or `line 191`). A failure there is the documented
+limitation, not a regression. A run that ever reports an applied command outside its lease would be a
+defect.
+
 ## Additional offline checks
 
 | Command | Purpose |

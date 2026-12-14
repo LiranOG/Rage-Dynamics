@@ -34,7 +34,23 @@ Run 49268019342, on the first public commit `4482fb8`:
 - **Fix under the same emulation.** The pipeline passed 3/3. With the precise path disabled, both the
   pipeline and `ffb03_waits` failed, so the check works.
 
-The hosted result of the commit that contains the fix is published in the release notes, not in this file.
+Run 49274512868, on `d7a2114` (PUB-01-FIX1):
+
+- **Repository checks.** PASS.
+- **Debug and Release.** 58/58.
+- **`ffb03_waits`.** Passed in all presets on the runner, with a median lateness of about 0.32 ms.
+- **ASan.** 57/58. `ffb03_pipeline` failed once because of CPU starvation under parallel tests (PUB-F05).
+  In the same run, `ffb03_schema` executes the same scenario, and it passed.
+- **Local reproduction on 2 cores.** 4 concurrent instances failed 7 of 24 times. Single instances passed
+  16 of 16.
+- **PUB-01-FIX2.** It runs the four live-thread timing groups serially. In a 2-core emulation of the full
+  ASan suite, the timing groups failed in 2 of 3 runs before the change and in 0 of 3 after it.
+- **PUB-F06.** `guided` failed in 3 of 9 runs of the 2-core emulation. Its 250 Hz calibration capture
+  missed 21–22 of 25 slots, and the quality gate rejected the pose (fail-closed). It has never failed on
+  the runner.
+
+The hosted result of the commit that contains PUB-01-FIX2 is published in the release notes, not in this
+file.
 
 ## Final candidate (PUB-01-PUBLISH)
 

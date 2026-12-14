@@ -127,3 +127,6 @@ set_tests_properties(ffb03_schema PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CM
 # PUB-01-FIX1 (PUB-F04): wait-precision regression check, appended after the 57 historical groups.
 add_test(NAME ffb03_waits COMMAND rd_pipeline waits)
 set_tests_properties(ffb03_waits PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+# PUB-01-FIX2 (PUB-F05): run the live-thread timing groups alone so parallel tests cannot starve their threads.
+# This is CI isolation only; assertions, thresholds and the runtime availability limitation are unchanged.
+set_tests_properties(ffb03_threads ffb03_pipeline ffb03_schema ffb03_waits PROPERTIES RUN_SERIAL TRUE)
