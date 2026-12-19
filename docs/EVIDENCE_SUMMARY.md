@@ -27,6 +27,14 @@ stable measured operation at 1000 Hz is not established.
 caused by an incomplete test copy. Those selftest results are not evidence. The guard itself was checked
 separately on complete copies (11/11). The public groups do not depend on that selftest.
 
+Recorded after publication: run 50428203520 on the tagged commit `8287c2c` succeeded on its first attempt.
+
+- Windows Debug, Release and ASan: 89/89 each; image audit: PASS.
+- Run: https://github.com/LiranOG/Rage-Dynamics/actions/runs/50428203520
+- Local qualification of the same tree: 89/89 groups in each MSVC configuration, and 152 of 152 runs of the published
+  GCC 15.2 scripts.
+- The GitHub source archives held exactly the 157 files of the tagged commit.
+
 ## Release verification for 0.4.0-alpha (PUB-01, 2026-12-14)
 
 | Check | Result |

@@ -41,8 +41,8 @@ Releases, newest first:
 
 | Entry | Kind | Date | Registered CTest groups | Gate |
 |---|---|---|---:|---|
-| Unreleased | No changes yet | — | — | — |
-| 0.5.0-alpha | Unified Offline Integration Engine (source only) | Pending | 89 | Local qualification; publication and hosted CI pending |
+| Unreleased | Changes after the 0.5.0-alpha release | — | — | — |
+| 0.5.0-alpha | Unified Offline Integration Engine (source only) | 2026-12-19 | 89 | Hosted CI PASS; tag and pre-release published |
 | 0.4.0-alpha | First public release (source only) | 2026-12-14 | 58 | Hosted CI PASS; tag and pre-release published |
 
 Pre-public milestones, in the order the work was done:
@@ -64,21 +64,31 @@ Pre-public milestones, in the order the work was done:
 
 ## [Unreleased]
 
-- No changes yet.
+Changes made after the 0.5.0-alpha release are listed here until the next release.
 
-## [0.5.0-alpha] - Pending
+- **Documentation only.** This forward change records the actual publication of `0.5.0-alpha`:
+  - the release date;
+  - the tag, pre-release and compare links;
+  - the hosted CI result of the tagged commit.
 
-**Unified Offline Integration Engine.** This entry is pending publication. The date, the tag and the links are
-added in a later forward change, as the changelog policy requires.
+  The project status file and the evidence summary are updated to match. No tag is moved. No product code, test, CI
+  or license change.
+
+## [0.5.0-alpha] - 2026-12-19
+
+**Unified Offline Integration Engine.** Published on 2026-12-19 as a source-only GitHub pre-release. In the tagged
+tree, the heading of this entry reads `Pending`. The date and the publication receipts below were added afterwards in a
+normal forward change, as the changelog policy requires. Statements in this entry that no tag, release or hosted CI
+result exists describe the state before publication. The tag was not moved.
 
 ### Release identity
 
 | Field | Value |
 |---|---|
 | Version | `0.5.0-alpha`. The CMake numeric project version is `0.5.0`. |
-| Date | Pending publication |
+| Date | 2026-12-19 (tag `v0.5.0-alpha`, pre-release published 02:16 UTC) |
 | Previous version | `0.4.0-alpha` |
-| Compare link | Added when the tag exists |
+| Compare link | https://github.com/LiranOG/Rage-Dynamics/compare/v0.4.0-alpha...v0.5.0-alpha |
 | Status | Alpha. Source-only offline research preview. |
 | Work packages | FFB-04 Stage A, INT-00, INT-01A, INT-01A-R1, FFB-04-T0, FFB-04-T0-R1, INT-01A-R2, FFB-04-T1-OFFLINE, UQ-01, ADOPT-01, INT-02, INT-02-R1, ADOPT-02, PUB-02. Independent reviews are recorded inside the package they reviewed. |
 | License | `GPL-3.0-only` ([LICENSE](LICENSE), [docs/PROVENANCE.md](docs/PROVENANCE.md)) |
@@ -216,6 +226,11 @@ All results here are software, mock or simulation results, except the read-only 
   mutation evidence. See PUB-02. No result of the 89 public groups depends on that selftest.
 - **This release.** A file cannot contain the results of testing itself. The qualification of this exact tree,
   and any hosted CI result, are published in the release notes.
+- **Hosted CI on the tagged commit** (recorded after publication). Run 50428203520 on commit `8287c2c` succeeded on
+  its first attempt: https://github.com/LiranOG/Rage-Dynamics/actions/runs/50428203520
+  - repository checks: PASS;
+  - Windows Debug, Release and ASan: 89/89 each;
+  - image audit: PASS.
 
 ### Performance and resource use
 
@@ -255,6 +270,14 @@ only. The owner decisions DR-02 and DR-T1-04 apply to offline work only.
 Source only. No binaries, installers or drivers. GitHub's automatic source archives are the only downloads. No
 tag, release page or hosted CI result exists at the time of writing. The license is GPL-3.0-only, with the
 unmodified license text.
+
+- **Publication record** (added after publication):
+  - tag `v0.5.0-alpha`: annotated, object `5cd9c91c`, pointing at commit
+    `8287c2ce235dee9c0a5950ff23d8c60933f8dea2`;
+  - GitHub pre-release, published 2026-12-19 02:16 UTC: https://github.com/LiranOG/Rage-Dynamics/releases/tag/v0.5.0-alpha,
+    not marked latest, no uploaded assets;
+  - source archives: GitHub's automatic zip and tar.gz. Each held the 157 files of the tagged commit, byte for byte,
+    when checked after publication.
 
 ### Work package records
 
@@ -2755,5 +2778,6 @@ In progress when this entry was written. Each publication gate is assessed separ
 documentation, changelog, local builds, approved bytes, Git authorization, public commit, hosted CI, tag
 and release.
 
-[Unreleased]: https://github.com/LiranOG/Rage-Dynamics/compare/v0.4.0-alpha...HEAD
+[Unreleased]: https://github.com/LiranOG/Rage-Dynamics/compare/v0.5.0-alpha...HEAD
+[0.5.0-alpha]: https://github.com/LiranOG/Rage-Dynamics/compare/v0.4.0-alpha...v0.5.0-alpha
 [0.4.0-alpha]: https://github.com/LiranOG/Rage-Dynamics/releases/tag/v0.4.0-alpha

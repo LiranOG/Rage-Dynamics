@@ -10,7 +10,7 @@
   "latest_milestone": "INT-02-R1",
   "release_engineering": ["PUB-01", "PUB-01-PUBLISH", "PUB-01-FIX1", "PUB-01-FIX2", "PUB-02"],
   "ctest_serial_groups": ["ffb03_threads", "ffb03_pipeline", "ffb03_schema", "ffb03_waits"],
-  "release": {"first_public_version": "0.4.0-alpha", "status": "PENDING_PUBLICATION", "date": null, "tag": null, "tagged_commit": null, "url": null, "hosted_ci": "NOT_RUN", "distribution": "SOURCE_ONLY", "note": "Filled in by a forward change after publication."},
+  "release": {"first_public_version": "0.4.0-alpha", "status": "PUBLISHED_PRERELEASE", "date": "2026-12-19", "tag": "v0.5.0-alpha", "tagged_commit": "8287c2ce235dee9c0a5950ff23d8c60933f8dea2", "url": "https://github.com/LiranOG/Rage-Dynamics/releases/tag/v0.5.0-alpha", "hosted_ci": "https://github.com/LiranOG/Rage-Dynamics/actions/runs/50428203520", "distribution": "SOURCE_ONLY", "note": "Recorded after publication in a forward change; the tagged tree reads PENDING_PUBLICATION."},
   "previous_release": {"first_public_version": "0.4.0-alpha", "status": "PUBLISHED_PRERELEASE", "date": "2026-12-14", "tag": "v0.4.0-alpha", "tagged_commit": "39d6018526050ba5f488df75936aa59897bc9c2f", "url": "https://github.com/LiranOG/Rage-Dynamics/releases/tag/v0.4.0-alpha", "hosted_ci": "https://github.com/LiranOG/Rage-Dynamics/actions/runs/49281812352", "distribution": "SOURCE_ONLY", "note": "Recorded after publication in a forward change; the tagged tree reads NOT_YET_PUBLISHED."},
   "official_affiliation": "none",
   "capabilities": {
