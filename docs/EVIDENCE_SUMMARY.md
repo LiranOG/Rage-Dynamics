@@ -3,7 +3,29 @@
 Curated statistics from the project's development records. The underlying reports, raw logs, captures and
 patches are private and are **not** published in this repository. This summary is not a substitute for
 them, and it does not represent the complete development history. Every figure is offline, synthetic or
-mock unless it says "physical input".
+mock unless it says "physical input" or "physical read-only query".
+
+## Evidence behind 0.5.0-alpha
+
+Results recorded before this tree was frozen. The qualification of the exact release tree, and any hosted CI
+result, are in the release notes, because a file cannot contain the results of testing itself.
+
+| Package | Result | Limits |
+|---|---|---|
+| FFB-04 Stage A | 62/62 groups in Debug, Release and ASan, repeated by an independent review | Fake device only |
+| FFB-04-T0, physical read-only query | Sessions 1 and 2 ended with exit status 3. After a rule correction, session 3 passed: 30 recorded calls, none failed | Identity and driver declarations only. No acquisition, force, calibration or polarity. Permission for physical access was then withdrawn |
+| INT-01A and INT-01A-R1 | 73/73, then 79/79 groups in all three configurations; 23/23 compiled mutants detected | Trusted local test processes |
+| UQ-01 | Private and public trees 82/82 in all three configurations; GCC 21/21 and 33/33 runs | The first two public runs passed 81/82 because of a test copy defect, fixed before the final run |
+| INT-02 | 89/89 groups in all three configurations | The suite did not reveal two blocking defects, found by the independent review |
+| INT-02-R1 | Eight affected groups in all three configurations; GCC 15.2 O2, ASan+UBSan and TSan 18/18 runs; 73 added edge checks | Other groups inherited from unchanged sources. The portable tests are almost entirely single-threaded |
+
+Host measurements of INT-02-R1 (Release, two 2,000 ms runs per rate): 250 Hz completed 500/500 twice and 500 Hz
+completed 1000/1000 twice. 1000 Hz completed 1998/2000 and 1999/2000 and returned exit status 6 both times, so
+stable measured operation at 1000 Hz is not established.
+
+**Corrected evidence.** Before PUB-02, the selftest of a private isolation guard reported detections that were
+caused by an incomplete test copy. Those selftest results are not evidence. The guard itself was checked
+separately on complete copies (11/11). The public groups do not depend on that selftest.
 
 ## Release verification for 0.4.0-alpha (PUB-01, 2026-12-14)
 

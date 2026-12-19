@@ -19,8 +19,8 @@ stamp() { date --iso-8601=ns; }
 echo "$(stamp) root=$root out=$out | bash scripts/ffb02_portable.sh $*"
 uname -srm
 g++ --version | head -1
-ffb=$(awk '/^foreach\(group /{g=$0; next} g && /add_test\(NAME ffb_\$\{group\}/{sub(/^foreach\(group /,"",g); sub(/\)$/,"",g); printf "%s ", g} {g=""}' "$root/CMakeLists.txt")
-ffb02=$(awk '/^foreach\(group /{g=$0; next} g && /add_test\(NAME ffb02_\$\{group\}/{sub(/^foreach\(group /,"",g); sub(/\)$/,"",g); printf "%s ", g} {g=""}' "$root/CMakeLists.txt")
+ffb=$(awk '{sub(/\r$/,"")} /^foreach\(group /{g=$0; next} g && /add_test\(NAME ffb_\$\{group\}/{sub(/^foreach\(group /,"",g); sub(/\)$/,"",g); printf "%s ", g} {g=""}' "$root/CMakeLists.txt")
+ffb02=$(awk '{sub(/\r$/,"")} /^foreach\(group /{g=$0; next} g && /add_test\(NAME ffb02_\$\{group\}/{sub(/^foreach\(group /,"",g); sub(/\)$/,"",g); printf "%s ", g} {g=""}' "$root/CMakeLists.txt")
 echo "ffb groups: $ffb"
 echo "ffb02 groups: $ffb02"
 lib=("$root/core/ffb/configuration.cpp" "$root/core/ffb/contracts.cpp" "$root/core/ffb/mock.cpp"

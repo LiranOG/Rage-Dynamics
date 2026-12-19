@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(dir="out") as folder:
     control=subprocess.check_output(["dumpbin","/imports",str(exe)])
     print("Empty ASan control",sha(control),re.findall(banned,control))
 for tree in map(Path,sys.argv[1:]):
-    for target in ("rd_ffb_tests","rd_ffb_solver_tests","rd_ffb_probes","rd_ffb_bench","rd_owner","rd_pipeline","rd_numeric"):
+    for target in ("rd_ffb_tests","rd_ffb_solver_tests","rd_ffb_probes","rd_ffb_bench","rd_owner","rd_pipeline","rd_numeric","rd_bench_tests"):
         binary=tree/(target+".exe")
         print(target,sha(binary.read_bytes()))
         for name in [binary,*sorted((tree/"CMakeFiles"/(target+".dir")).rglob("*.obj"))]:
@@ -40,3 +40,17 @@ for tree in map(Path,sys.argv[1:]):
     assert not re.search(banned,symbols)
     print(library,sha(symbols),"PASS")
 
+
+    # FFB-04: inspect the standalone portable library as well as the linked test.
+    contract=tree/"rd_bench_contract.lib"
+    symbols=subprocess.check_output(["dumpbin","/symbols",str(contract)],timeout=60)
+    assert not re.search(banned,symbols)
+    print(contract,sha(symbols),"PASS")
+    for target in ("rd_owner","rd_pipeline","rd_numeric","rd_bench_tests","wheel_probe","rd_hardening",
+                   "rd_input","rd_di","rd_ffb","rd_sim","rd_safety","rd_ffb_tests","rd_ffb_probes",
+                   "rd_ffb_solver_tests","rd_ffb_bench","rd_tests","rd_mock_safety","rd_bench_contract"):
+        graph=subprocess.check_output(["ninja","-C",str(tree),"-t","commands",target],timeout=60).lower()
+        assert not re.search(rb"survey[.]cpp|ownership[.]cpp|rd_ownership|ffb_bench[/\\]main",graph),target
+        if target in ("rd_bench_contract","rd_bench_tests"):
+            assert not re.search(rb"dinput8|rd_di[.]lib|rd_ffb[.]lib|wheel_probe",graph),target
+        print("ninja graph",target,sha(graph),"isolated")

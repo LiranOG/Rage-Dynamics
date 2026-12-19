@@ -21,7 +21,7 @@ licensing review, offline builds and tests, and a maintainer-approved commit or 
    kept apart, failures kept and open items carried forward. Update `docs/PROJECT_STATUS.json` and the
    limitation pages. Change `VERSION` only for a release, and only after *Unreleased* has been promoted.
 6. Run the privacy and provenance checks and the full offline build on a clean checkout:
-   - `scripts/public/check_public_tree.py`, `check_version.py` and `source_guard.py`;
+   - `scripts/public/check_public_tree.py`, `check_version.py` and `source_guard.py --projection public`;
    - `check_changelog.py` and `test_check_changelog.py`.
 
    Then have the changelog record reviewed against the evidence.

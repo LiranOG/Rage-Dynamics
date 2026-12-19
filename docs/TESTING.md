@@ -7,12 +7,13 @@ controller, writes device output, changes drivers or settings, or accesses a gam
 ## Running
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label t1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label t1 -PrivateBenchJournal Off
 ```
 
 or, in an x64 developer shell, `ctest --preset debug` (and `release`, `asan`) after building. A complete run
-registers **58** CTest groups per preset: the 57 historical groups and `ffb03_waits`. Registration order is historical and must be preserved: new groups
-go at the end.
+registers **89** CTest groups per preset: the 57 historical groups, `ffb03_waits`, seven FFB-04 groups, seventeen
+INT-01A groups and seven INT-02 groups. Configure with `-DRD_PRIVATE_BENCH_JOURNAL=OFF` in this tree. Registration
+order is historical and must be preserved: new groups go at the end.
 
 ## Groups
 
@@ -30,10 +31,24 @@ go at the end.
 | 53–54 | `ffb03_oracle`, `ffb03_threads` | `rd_owner` | Lease and owner oracle, thread ownership and watchdog |
 | 55–57 | `ffb03_replay03`, `ffb03_pipeline`, `ffb03_schema` | `rd_pipeline`, Python | Integrated mock pipeline, replay rejections, output record schema |
 | 58 | `ffb03_waits` | `rd_pipeline` | PUB-01-FIX1 regression check: the median lateness of 250 µs and 1 ms waits must stay below 2 ms, far below a 15.625 ms OS timer tick |
+| 59–65 | `ffb04_decode`, `ffb04_policy`, `ffb04_gate`, `ffb04_journal`, `ffb04_lifecycle`, `ffb04_lease`, `ffb04_races` | `rd_bench_tests` | FFB-04 portable bench contract with a fake device: decoding, capability policy, challenge gate, in-memory journal, single-use cycle, lease and races. Links no device library. The private durable file journal is compiled out here (`file-journal=0`) |
+| 66–72 | `int01_input`, `int01_actions`, `int01_fields`, `int01_tiers`, `int01_rates`, `int01_expiry`, `int01_threads` | `rd_bridge_tests` | INT-01A synthetic RDB1 wire contracts |
+| 73 | `int01_golden` | Python | RDB1 golden vectors |
+| 74–75 | `int01_inert`, `int01_replay` | `rd_bridge_host` | Inert synthetic host and restricted mock replay |
+| 76 | `int01_ipc` | `rd_bridge_ipc` | Memory-only test channel with fault injection; each test child runs in its own kill-on-close job |
+| 77–78 | `int01_budget`, `int01_denial` | `rd_bridge_tests` | Receive budgets and denial frames |
+| 79 | `int01_vectors` | Python, `rd_bridge_tests` | Vector cross-check |
+| 80 | `int01_storage` | `rd_bridge_storage` | Queue and replay storage |
+| 81 | `int01_channel` | `rd_bridge_ipc` | Deterministic late-lock and late-arrival cases |
+| 82 | `int01_registration` | Python | Registration count and order (89) |
+| 83–86 | `int02_lifecycle`, `int02_leases`, `int02_multirate`, `int02_storage` | `rd_int02_tests` | INT-02 portable offline integration host core, queued-command lease/invalidation rejection, multi-rate scheduling, and zero steady-state allocations |
+| 87 | `int02_ipc` | `rd_int02_ipc` | INT-02 nominal 12+12 frames through Host, transport faults, and owner-thread Host shutdown |
+| 88–89 | `int02_cli`, `int02_diagnostics` | Python, `rd_int02_host` | INT-02 CLI demo trace (scenarios 1–5), structured timing reports and virtual success/failure controls |
 
 ### Scheduling and stress coverage
 
-`ffb03_threads`, `ffb03_pipeline`, `ffb03_schema` and `ffb03_waits` are registered with `RUN_SERIAL`. CTest runs
+`ffb03_threads`, `ffb03_pipeline`, `ffb03_schema` and `ffb03_waits` are registered with `RUN_SERIAL`, and so are all INT-01A
+and INT-02 groups. CTest runs
 each of them while no other test runs (PUB-01-FIX2, PUB-F05). This isolates CI from self-inflicted CPU
 contention. It does not change any assertion or threshold, and it does not resolve the availability
 limitation.
@@ -51,14 +66,15 @@ defect.
 
 | Command | Purpose |
 |---|---|
-| `python scripts/public/source_guard.py` | Source guard: fails if device output, effect, escape, HID output, priority or timer-resolution calls appear in the sources, if DirectInput is referenced outside its adapter, or if the read-only DirectInput call set or cooperative level changes. |
+| `python scripts/public/source_guard.py --projection public` | Source guard. In this tree it needs the `--projection public` argument, which also requires the exact pinned file list. It fails if device output, effect, escape, HID output, priority or timer-resolution calls appear in the sources, if DirectInput is referenced outside its adapter, or if the read-only DirectInput call set or cooperative level changes. |
 | `scripts/public/build.ps1 ... -ImageAudit` or `python scripts/ffb03_images.py out/<label>-debug out/<label>-release out/<label>-asan` | Import and symbol audit of seven FFB executables and the FFB library (needs `dumpbin` from an x64 developer environment and an ASan-capable toolset). |
 | `python scripts/audit.py` | Historical input-era guard, kept unchanged. It reports 17 lines with the identifier `start` that FFB-03's memory-only runtime introduced (`Runtime::start` and local timestamps), so it exits non-zero on this tree. `source_guard.py` applies the same rules with a narrow, documented exception for that identifier. |
 | `python scripts/public/check_version.py` | Version consistency across `VERSION`, CMake, README, changelog and status file. License consistency: `LICENSE` must be the exact GPL version 3 text, and the status file and README must state `GPL-3.0-only`. |
 | `python scripts/public/check_changelog.py` | Changelog structure: one Unreleased section, an entry for `VERSION`, mandatory engineering sections, every pre-public milestone with its nine record sections, and no fabricated pre-public release. Structure only, not factual accuracy. |
-| `python scripts/public/test_check_changelog.py` | 33 positive and negative tests of the changelog check. The mutation tests run on a pre-publication baseline derived from the current file. |
+| `python scripts/public/test_check_changelog.py` | 35 positive and negative tests of the changelog check. The mutation tests run on a pre-publication baseline derived from the current file. |
 | `python scripts/public/check_public_tree.py` | Public-tree hygiene: forbidden file types, private paths, unexpected GUIDs, sizes, case collisions, links and unresolved placeholders. |
-| `bash scripts/ffb02_portable.sh LABEL .`, `bash tests/ffb03/portable.sh LABEL full` | Supplementary GCC builds of offline groups (see [BUILD.md](BUILD.md)). |
+| `python -I -B tests/int01/isolation.py out/<label>-release` | Dependency, object and import audit of the bridge and the offline integration host. Reads files only. Run it before the tests. |
+| `bash scripts/ffb02_portable.sh LABEL .`, `bash tests/ffb03/portable.sh LABEL full`, `bash tests/ffb04/portable.sh`, `bash tests/int01/portable.sh LABEL`, `bash tests/int02/portable.sh LABEL` | Supplementary GCC builds of offline groups (see [BUILD.md](BUILD.md)). |
 
 ## Interpreting results
 

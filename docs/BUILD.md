@@ -17,10 +17,12 @@ Windows SDK and are linked only into the input probe and its test harness.
 ## Recommended: wrapper script
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label run1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label run1 -PrivateBenchJournal Off
 ```
 
-Options: `-Presets debug,release,asan` (default: all three), `-Jobs 4`, `-ExpectedTests 58`,
+Options: `-Presets debug,release,asan` (default: all three), `-Jobs 4`, `-ExpectedTests 89`,
+`-PrivateBenchJournal Off` (required in this public tree: it has no private diagnostic journal header, and On
+stops at configure),
 `-DefaultTestTimeout 600` (seconds, for groups without their own CTest `TIMEOUT`), and `-ImageAudit` to run
 the binary import and symbol audit (`scripts/ffb03_images.py`) after all three presets pass.
 
@@ -42,7 +44,7 @@ The wrapper:
 From an *x64 Native Tools* prompt or *Developer PowerShell for VS 2022* with x64 tools:
 
 ```powershell
-cmake --preset debug      # or release, asan
+cmake --preset debug -DRD_PRIVATE_BENCH_JOURNAL=OFF      # or release, asan
 cmake --build out/debug
 ctest --preset debug
 ```
@@ -52,8 +54,8 @@ build with `/W4 /WX /permissive- /EHsc /utf-8` and C++20.
 
 ## Version
 
-`VERSION` holds the canonical version string, for example `0.4.0-alpha`. CMake reads it, rejects malformed
-values and sets the numeric project version (`0.4.0`). `python scripts/public/check_version.py` checks that
+`VERSION` holds the canonical version string, for example `0.5.0-alpha`. CMake reads it, rejects malformed
+values and sets the numeric project version (`0.5.0`). `python scripts/public/check_version.py` checks that
 README, changelog and `docs/PROJECT_STATUS.json` agree with it.
 
 ## Supplementary GCC checks (Linux or WSL)
@@ -64,10 +66,13 @@ Linux a supported platform.
 ```bash
 bash scripts/ffb02_portable.sh mylabel .     # FFB-01/FFB-02 groups, -O2 and ASan+UBSan
 bash tests/ffb03/portable.sh mylabel full    # FFB-03 groups, -O2, ASan+UBSan and TSan
+bash tests/ffb04/portable.sh                 # FFB-04 groups, same three variants
+bash tests/int01/portable.sh mylabel-int01   # INT-01A portable groups, same three variants
+bash tests/int02/portable.sh mylabel-int02   # INT-02 portable groups, same three variants
 ```
 
 `scripts/ffb02_portable.sh` writes its log under `reports/P01/logs/<label>/` (ignored by Git).
-`tests/ffb03/portable.sh` writes `out/<label>/portable.log`. Both need `g++` with C++20 support and Python 3.
+`tests/ffb03/portable.sh` writes `out/<label>/portable.log`. The others print to the terminal. All need `g++` with C++20 support and Python 3.
 They were last verified with GCC 15.2. Older GCC releases are untested.
 
 ## Line endings

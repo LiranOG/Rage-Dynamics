@@ -209,6 +209,12 @@ Fault validate(const AdapterCapabilities&) noexcept;
 Eligibility inspect(const TelemetryFrame&, const AdapterCapabilities&, Session, Ns now, Freshness, Policy,
                     Domain, Mask required, bool allowUnverified, const TelemetryFrame* previous = nullptr,
                     const Chronology* history = nullptr) noexcept;
+// INT-01A-R1 AUD-03. The structural stages of inspect() only: capabilities, header and binding, frame
+// timing, masks, payload domains, quality and provenance tags, and chronology. No policy, tier, dependency,
+// staleness of required lanes, focus, pause, ownership or vehicle decision. For a required mask within
+// allFields, inspect() returns exactly this fault whenever it is not none. Fault::none never authorizes use.
+Fault structure(const TelemetryFrame&, const AdapterCapabilities&, Session, Ns now, Freshness,
+                const TelemetryFrame* previous = nullptr, const Chronology* history = nullptr) noexcept;
 
 // FFB-01-AUDIT A01. The InputFrame is the single authority for rim angle and angular velocity.
 // TEL-01/02 are echoes of an input observation and never a solver source. A usable echo cannot be

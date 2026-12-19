@@ -53,15 +53,15 @@ Windows x64 with Visual Studio 2022 or Build Tools 2022 (MSVC x64, Windows SDK, 
 Python 3.9+:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label my-change-1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label my-change-1 -PrivateBenchJournal Off
 python scripts/public/check_version.py
 python scripts/public/check_public_tree.py
-python scripts/public/source_guard.py
+python scripts/public/source_guard.py --projection public
 python scripts/public/check_changelog.py
 python scripts/public/test_check_changelog.py
 ```
 
-All three presets must report 58/58 (or the new total, if your change adds registered tests). See
+All three presets must report 89/89 (or the new total, if your change adds registered tests). See
 [docs/BUILD.md](docs/BUILD.md) and [docs/TESTING.md](docs/TESTING.md).
 
 ## Branches and pull requests

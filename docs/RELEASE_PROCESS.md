@@ -3,15 +3,14 @@
 ## Versioning
 
 - `VERSION` holds the canonical [SemVer 2.0](https://semver.org/spec/v2.0.0.html) string, for example
-  `0.4.0-alpha`. CMake takes the numeric core (`0.4.0`) for `project(VERSION ...)`.
-- Tags are `v` plus the version, for example `v0.4.0-alpha`, created as **annotated** tags on a verified commit.
+  `0.5.0-alpha`. CMake takes the numeric core (`0.5.0`) for `project(VERSION ...)`.
+- Tags are `v` plus the version, for example `v0.5.0-alpha`, created as **annotated** tags on a verified commit.
 - In `0.x`, anything may change between releases. Pre-release labels (`-alpha`, `-beta`, `-rc.N`) mark maturity.
 - Milestone IDs (FFB-03, PUB-01) are not versions. Earlier milestones were never released and have no tags.
 
-Tentative path, subject to evidence: `v0.5.0-alpha` (physical FFB only after authorization and evidence),
-`v0.6.0-alpha` (calibration), `v0.7.0-alpha` (physics estimation), `v0.8.0-beta` (authorized game integration,
-only if verified), `v0.9.0-beta` (UI and QA, if applicable), `v1.0.0-rc.1` and `v1.0.0` after separate
-production approval.
+`v0.5.0-alpha` is the offline integration release. Earlier documents tentatively reserved that number for physical
+FFB. Physical output, calibration, physics estimation and game integration have **no assigned version**. Each needs
+its own evidence and authorization first. `v1.0.0-rc.1` and `v1.0.0` need a separate production approval.
 
 ## Alpha releases are source-only
 
@@ -100,7 +99,7 @@ The project is licensed under GPL-3.0-only. When anyone conveys this software, i
    `docs/PROJECT_STATUS.json` and the limitation pages.
 2. **Check.** On a clean clone, the following must all pass:
    - `scripts/public/build.ps1` with all presets and `-ImageAudit`;
-   - `check_version.py`, `check_public_tree.py` and `source_guard.py`;
+   - `check_version.py`, `check_public_tree.py` and `source_guard.py --projection public`;
    - `check_changelog.py` and `test_check_changelog.py`.
 3. **Review.** Review the full diff since the last release for privacy and provenance. Check the evidence
    behind every changelog entry. Check that the license and notices are present and consistent.

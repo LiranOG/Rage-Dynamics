@@ -130,3 +130,44 @@ set_tests_properties(ffb03_waits PROPERTIES TIMEOUT 120 WORKING_DIRECTORY "${CMA
 # PUB-01-FIX2 (PUB-F05): run the live-thread timing groups alone so parallel tests cannot starve their threads.
 # This is CI isolation only; assertions, thresholds and the runtime availability limitation are unchanged.
 set_tests_properties(ffb03_threads ffb03_pipeline ffb03_schema ffb03_waits PROPERTIES RUN_SERIAL TRUE)
+# FFB-04 portable contract and injected tests only. No platform implementation linked.
+add_library(rd_bench_contract STATIC core/hardware/bench.cpp)
+target_include_directories(rd_bench_contract PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+add_executable(rd_bench_tests tests/ffb04/bench.cpp)
+target_link_libraries(rd_bench_tests PRIVATE rd_bench_contract)
+function(rd_bench_options target)
+  target_compile_features(${target} PRIVATE cxx_std_20)
+  target_compile_options(${target} PRIVATE /W4 /WX /permissive- /EHsc /utf-8)
+  if(RD_ASAN)
+    target_compile_options(${target} PRIVATE /fsanitize=address)
+    target_link_options(${target} PRIVATE /INCREMENTAL:NO)
+  endif()
+endfunction()
+rd_bench_options(rd_bench_contract)
+rd_bench_options(rd_bench_tests)
+# INT-01A-R2-FIX (AUD-INH-02): the private diagnostic file journal is compiled into ffb04_journal only when ON.
+# A public projection without apps/ffb_bench/journal.hpp configures with -DRD_PRIVATE_BENCH_JOURNAL=OFF.
+option(RD_PRIVATE_BENCH_JOURNAL "Compile the private diagnostic file-journal assertions into rd_bench_tests" ON)
+if(RD_PRIVATE_BENCH_JOURNAL AND NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/apps/ffb_bench/journal.hpp")
+  message(FATAL_ERROR "RD_PRIVATE_BENCH_JOURNAL=ON needs apps/ffb_bench/journal.hpp")
+endif()
+target_compile_definitions(rd_bench_tests PRIVATE RD_PRIVATE_BENCH_JOURNAL=$<BOOL:${RD_PRIVATE_BENCH_JOURNAL}>)
+foreach(group decode policy gate journal lifecycle lease races)
+  add_test(NAME ffb04_${group} COMMAND rd_bench_tests ${group})
+  set_tests_properties(ffb04_${group} PROPERTIES TIMEOUT 120)
+endforeach()
+
+# INT-01A synthetic groups after the 65 inherited registrations.
+include(tests/int01/targets.cmake)
+# Private Windows diagnostic, deliberately outside the public projection.
+option(RD_QUERY_BENCH "Compile isolated supervised query and sealed ownership adapter" OFF)
+if(RD_QUERY_BENCH)
+  add_executable(rd_query apps/ffb_bench/main.cpp adapters/hardware/directinput/survey.cpp)
+  target_link_libraries(rd_query PRIVATE rd_bench_contract dinput8 dxguid ole32)
+  add_library(rd_ownership STATIC adapters/hardware/directinput/ownership.cpp adapters/hardware/directinput/survey.cpp)
+  target_link_libraries(rd_ownership PRIVATE rd_bench_contract dinput8 dxguid user32 ole32)
+  foreach(target rd_query rd_ownership)
+    rd_bench_options(${target})
+    target_compile_definitions(${target} PRIVATE NOMINMAX NOGDI WIN32_LEAN_AND_MEAN UNICODE _UNICODE)
+  endforeach()
+endif()

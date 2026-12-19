@@ -43,7 +43,8 @@ This repository is a curated projection of the project's private development tre
 | Part | Origin |
 |---|---|
 | `adapters/`, `apps/`, `core/`, `schemas/`, `tests/` (one tooling test excluded), `.clang-format`, `CMakeLists.txt`, `CMakePresets.json`, three scripts in `scripts/` | Copied byte for byte from the verified FFB-03 source archive (SHA-256 `bb54aa0fc378468dc14035d1e4f346821a5bde659b960d087df93c89ef7ca361`). |
-| `CMakeLists.txt` | One publication change: the project version is read from `VERSION`. |
+| `CMakeLists.txt` | In 0.4.0-alpha: one publication change, the project version is read from `VERSION`. In 0.5.0-alpha: the reviewed file of the private tree, which adds the FFB-04 and INT targets. |
+| Files added or changed for 0.5.0-alpha in `adapters/transport/`, `apps/`, `core/`, `schemas/`, `tests/` and `scripts/` | Copied byte for byte from the verified private INT-02-R1 source archive (SHA-256 `ebbdb2c5137e97b7598589e2d27ebf9c0acb9d6cca2924ae945d120670ccc148`), which matches the adopted private tree. Project-owned work, produced as described under Authorship. Exceptions: `tests/ffb04/portable.sh`, `scripts/ffb02_portable.sh` and `scripts/public/test_check_changelog.py` were adjusted for publication, `scripts/public/source_guard.py` keeps LF line endings, `scripts/public/projection_public.txt` exists only here, and the status lines of `docs/INT_01A.md` and `docs/INT_02.md` were updated. |
 | `schemas/FFB_V2.md`, `schemas/FORMATS.md` | Links to unpublished reports replaced by a note that the record is private. |
 | `profiles/README.md` | Individually approved file from the development tree. |
 | Top-level documents, `docs/`, `.github/`, `scripts/public/`, `VERSION`, `.gitattributes`, `.gitignore` | Written for publication. |

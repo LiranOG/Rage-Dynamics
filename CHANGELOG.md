@@ -41,7 +41,8 @@ Releases, newest first:
 
 | Entry | Kind | Date | Registered CTest groups | Gate |
 |---|---|---|---:|---|
-| Unreleased | Changes after the 0.4.0-alpha release | — | — | — |
+| Unreleased | No changes yet | — | — | — |
+| 0.5.0-alpha | Unified Offline Integration Engine (source only) | Pending | 89 | Local qualification; publication and hosted CI pending |
 | 0.4.0-alpha | First public release (source only) | 2026-12-14 | 58 | Hosted CI PASS; tag and pre-release published |
 
 Pre-public milestones, in the order the work was done:
@@ -63,22 +64,796 @@ Pre-public milestones, in the order the work was done:
 
 ## [Unreleased]
 
-Changes made after the 0.4.0-alpha release are listed here until the next release.
+- No changes yet.
 
-- **Documentation only.** This forward change records the actual publication of `0.4.0-alpha` in this
-  file:
-  - the release date;
-  - the tag and pre-release links;
-  - the hosted CI result of the tagged commit.
+## [0.5.0-alpha] - Pending
 
-  The project status file is updated to match. The tag `v0.4.0-alpha` is not moved.
-- **Changelog check self-test.** `scripts/public/test_check_changelog.py` no longer depends on the first
-  release being Pending.
-  - It now derives a canonical pre-publication baseline from the current file for its mutation tests.
-  - It still requires the real file to pass.
-  - It adds one positive test for the baseline (33 tests).
+**Unified Offline Integration Engine.** This entry is pending publication. The date, the tag and the links are
+added in a later forward change, as the changelog policy requires.
 
-  No assertion or negative case was removed or weakened. No product code, CI or license change.
+### Release identity
+
+| Field | Value |
+|---|---|
+| Version | `0.5.0-alpha`. The CMake numeric project version is `0.5.0`. |
+| Date | Pending publication |
+| Previous version | `0.4.0-alpha` |
+| Compare link | Added when the tag exists |
+| Status | Alpha. Source-only offline research preview. |
+| Work packages | FFB-04 Stage A, INT-00, INT-01A, INT-01A-R1, FFB-04-T0, FFB-04-T0-R1, INT-01A-R2, FFB-04-T1-OFFLINE, UQ-01, ADOPT-01, INT-02, INT-02-R1, ADOPT-02, PUB-02. Independent reviews are recorded inside the package they reviewed. |
+| License | `GPL-3.0-only` ([LICENSE](LICENSE), [docs/PROVENANCE.md](docs/PROVENANCE.md)) |
+
+### Executive summary and scope
+
+This release connects the existing offline parts into one standalone program. Synthetic wheel input and
+synthetic telemetry pass through versioned wire records, a bounded scheduler, the Tier A solver and the mock
+safety session. The result is a normalized command in an in-memory sink that only records or rejects it.
+
+The release adds to `0.4.0-alpha`:
+
+- the RDB1 wire format for synthetic input and telemetry, with a memory-only transport used by the tests;
+- the INT-02 offline integration host and its command-line demo, `rd_int02_host`;
+- a portable contract for a future non-actuating device bench, tested with a fake device;
+- 31 offline CTest groups. The total is 89: the 58 of `0.4.0-alpha`, 7 for FFB-04, 17 for INT-01A and 7 for
+  INT-02.
+
+The release does not contain:
+
+- physical force-feedback output, or any code that could command a motor;
+- torque calibration or a known motor polarity;
+- a game adapter, game telemetry or a usable GTA VI modification;
+- a hard real-time guarantee;
+- binaries, installers or drivers.
+
+One supervised, read-only capability query of a real wheel passed on 2026-12-17 with a private diagnostic that
+is not published here. It read identity and driver-declared capabilities. It sent no force and proves nothing
+about force. See FFB-04-T0.
+
+Earlier documents reserved `0.5.0-alpha` for a physical milestone. The project owner assigned it to this
+offline release instead. Any physical milestone needs a later version and its own authorization.
+
+### Added
+
+- **RDB1 wire records.** `core/bridge/wire.*`, `deadline.hpp` and `replay.hpp`, with the specification in
+  [schemas/RDB1.md](schemas/RDB1.md) and two golden vectors.
+- **Test transport.** `adapters/transport/section.hpp`, a memory-only Windows channel between trusted local
+  test processes.
+- **Offline integration host.** `core/bridge/host.*` and the `rd_int02_host` program
+  (`apps/offline/int02_host.cpp`), described in [docs/INT_02.md](docs/INT_02.md).
+- **Synthetic bridge host.** `rd_bridge_host` (`apps/offline/main.cpp`, `synthetic.hpp`), inert by default.
+- **Device bench contract.** `core/hardware/bench.*` and the pure routing predicate `apps/ffb_bench/route.hpp`.
+  No platform implementation is included.
+- **Tests.** `tests/ffb04`, `tests/int01` and `tests/int02`: CTest groups 59–89 and three GCC scripts.
+- **Checks.** A public projection mode in `scripts/public/source_guard.py`, with a pinned list of every public
+  file (`scripts/public/projection_public.txt`).
+- **Build options.** `RD_PRIVATE_BENCH_JOURNAL` in CMake and `-PrivateBenchJournal` in the wrapper. This tree
+  needs `OFF`, because the private journal header is not published. `ON` stops at configure.
+
+### Changed
+
+- `core/ffb/telemetry.*` separates wire validity (`structure()`) from eligibility (`inspect()`). The result of
+  `inspect()` is unchanged.
+- The wrapper and the CI workflow expect 89 groups. The order of groups 1–58 is unchanged.
+- `scripts/ffb03_images.py` also audits the FFB-04 targets.
+- Changes made on `main` after the `0.4.0-alpha` tag are part of this release: the recorded release date and
+  links of `0.4.0-alpha`, and the state-independent changelog self-test.
+- The changelog self-test now also covers a pending release that follows a published one. Its 33 existing
+  tests keep their mutations and expected failures. Two tests were added.
+- The README and the documentation describe the current state, limitations and gates.
+
+### Fixed
+
+- **INT-01A audit findings AUD-01 to AUD-06**, before the first adoption. See INT-01A-R1.
+- **AUD-INH-01.** The FFB-04 test no longer links file and device I/O entry points through `std::filesystem`.
+  See INT-01A-R2.
+- **Q-F01.** A full sink queue latched the host, and its queued commands were never recorded as rejected. See
+  INT-02-R1.
+- **Q-F02.** A failed measured diagnostics run returned exit status 0. It now returns 6 with the first failure.
+- **Q-F03 to Q-F10.** Input backlog, observation at lease end, clock ordering, first-fault retention, a GCC
+  ThreadSanitizer build failure, coverage wording and the thread contract.
+- **PUB02-F1.** `tests/ffb04/portable.sh` could not run from a public tree. It had Windows line endings, and it
+  always selected the private journal header. It now has LF line endings and selects the public variant when that
+  header is absent.
+- **PUB02-F2.** `scripts/ffb02_portable.sh` skipped the last group of each group list (`ffb_replay`, `ffb_records` and
+  `ffb02_faults`) and failed, because `CMakeLists.txt` now has Windows line endings. The script ignores them.
+
+### Removed
+
+Not applicable. No test, assertion, threshold or public file was removed.
+
+### Deprecated
+
+- None.
+
+### Security
+
+- The source guard rejects device, HID and COM-creation references in the bridge, transport, offline host and
+  their tests. It also rejects any file that is missing from, or not listed in, the pinned public file list.
+- Test child processes run inside a private kill-on-close job. Teardown can stop only that child.
+- RDB1 checksums detect damage. They do not authenticate a peer. The test transport accepts trusted local
+  peers only (G2-TRUST is open).
+- No new dependency, privilege or CI permission.
+
+### Architecture, mathematics and algorithms
+
+- **Data path.** Synthetic input at 500 Hz and synthetic telemetry at 120 Hz enter bounded queues as RDB1
+  records. The host decodes them, drains ordered actions and monitor history, runs `TierASolver` and
+  `MockSession` at 250, 500 or 1000 Hz, and queues one normalized command for the inert sink.
+- **Authority.** A single-use grant opens one epoch. An expired lease, a lost source, an overflow or a shutdown
+  ends it. Nothing re-arms implicitly, and a fresh grant is required.
+- **Application-time check.** The sink checks epoch, lease and time again when it applies a command. Expiry at
+  exact equality is a rejection. A rejected command is recorded with its reason and never applied later.
+- **Bounds.** Queues hold 32 input, 16 telemetry and 8 sink records. One step decodes at most 8 input and 4
+  telemetry records. Storage is allocated once at construction.
+- **Clocks.** The host uses logical clock domain 1. The offline model has identifier 33. Timed operations share
+  one monotonic floor.
+- **No change** to solver equations, damping, budgets, the oscillation detector or the FFB-03 runtime.
+
+### Interfaces and compatibility
+
+- Additive C++ interfaces: `rd::bridge`, `rd::bridge::int02`, the bench contract and `ffb::structure()`.
+- New programs: `rd_bridge_host` and `rd_int02_host`. Both use synthetic data only.
+- `rd_int02_host` exit status 6 means that a diagnostics run did not complete.
+- **Build change.** A direct CMake configure of this tree needs `-DRD_PRIVATE_BENCH_JOURNAL=OFF`.
+- Schemas and golden files of `0.4.0-alpha` are unchanged. The only supported full platform is still Windows
+  x64 with MSVC.
+- In `0.x`, any of these interfaces may change.
+
+### Verification and evidence
+
+All results here are software, mock or simulation results, except the read-only query in FFB-04-T0.
+
+- **Development history, private tree.** The full suite passed in MSVC Debug, Release and ASan at 62, 65, 73,
+  79, 82 and 89 registered groups as the work packages were added.
+- **INT-02-R1, private tree.** After the remediation, the eight affected groups passed in Release, Debug and
+  ASan. The other groups were inherited from unchanged sources and were not repeated.
+- **GCC 15.2.** The unmodified INT-02 script passed 18 of 18 runs across O2, ASan+UBSan and TSan. These tests
+  are almost entirely single-threaded, so the TSan result is not a proof of thread safety.
+- **Failures kept on record.** Two supervised capability sessions ended with exit status 3. The first public
+  projection passed 81 of 82 groups. The first INT-02 host had two blocking defects. Both 1000 Hz measured runs
+  of INT-02-R1 were incomplete.
+- **Corrected claim.** Selftest results of a private isolation guard recorded before PUB-02 were not valid
+  mutation evidence. See PUB-02. No result of the 89 public groups depends on that selftest.
+- **This release.** A file cannot contain the results of testing itself. The qualification of this exact tree,
+  and any hosted CI result, are published in the release notes.
+
+### Performance and resource use
+
+Host measurements of mock software on one desktop computer (INT-02-R1, Release, two 2,000 ms runs per rate):
+
+| Compute rate | Completed ticks | Skipped slots | Exit status |
+|---:|---|---|---|
+| 250 Hz | 500 of 500, twice | 0, 0 | 0, 0 |
+| 500 Hz | 1000 of 1000, twice | 0, 0 | 0, 0 |
+| 1000 Hz | 1998 and 1999 of 2000 | 2, 1 | 6, 6 |
+
+Stable measured operation at 1000 Hz is **not** established. Complete virtual-clock runs at 1000 Hz show
+logical behaviour only. No device latency, torque or hard real-time bound was measured. The steady state of the
+host makes no heap allocation in the tested configurations.
+
+### Safety, security and limitations
+
+The full list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md). Gate states:
+
+| Item | State |
+|---|---|
+| G04-D, read-only capability query | PASS, read only |
+| G04-E, supervised device bench | BLOCKED |
+| FFB-04 and G01 | PARTIAL |
+| FFB-05, first physical output | NO GO |
+| Calibration | INVALID |
+| Motor polarity | UNKNOWN |
+| Physical expiry, mechanical zero, actuator containment | UNVERIFIED |
+| Game integration | BLOCKED |
+
+Open: PUB-F02, PUB-F05, PUB-F06, DEF-01 on hardware, WP03-R-CLUTCH-01, G2-TRUST, G3-CLOCK, N1 (telemetry
+backlog), N2 (far-future sink time) and 1000 Hz availability. The owner-thread rule is asserted in Debug builds
+only. The owner decisions DR-02 and DR-T1-04 apply to offline work only.
+
+### Release and distribution
+
+Source only. No binaries, installers or drivers. GitHub's automatic source archives are the only downloads. No
+tag, release page or hosted CI result exists at the time of writing. The license is GPL-3.0-only, with the
+unmodified license text.
+
+### Work package records
+
+Reviews that changed no source are recorded inside the package they reviewed. Private reports are cited by ID.
+
+#### FFB-04 — Non-actuating device boundary, offline Stage A (started 2026-12-14)
+
+##### Objective and scope
+
+Separate declared capability, access authority, resource ownership and observed state before any supervised
+device work. Offline only.
+
+##### Delivered work
+
+A platform-neutral capability snapshot, a single-use lifecycle cycle, a bounded call journal, a pure routing
+predicate and a fake device with failure injection. A private Windows reader and a separate ownership library
+were compiled and are not published.
+
+##### Interfaces, data and files
+
+`core/hardware/bench.*`, `apps/ffb_bench/route.hpp` and `tests/ffb04`. Existing input interfaces are unchanged.
+
+##### Defects, findings and corrections
+
+An ambiguous type name in the new tests failed on both compilers and was qualified. An independent review
+(FFB-04-BC) found no product defect that needed a change.
+
+##### Verification
+
+Software and mock: 62 of 62 groups in MSVC Debug, Release and ASan, reproduced by the independent review. The
+four new groups passed with GCC O2, ASan+UBSan and TSan.
+
+##### Measurements
+
+Under deliberate CPU contention on two logical processors, four concurrent pipelines failed closed. This is an
+availability observation.
+
+##### Safety and authorization
+
+No device session. Software cleanup and simulated expiry do not establish that a motor has stopped.
+
+##### Limitations and carried items
+
+Driver calls cannot be cancelled, and no physical containment exists.
+
+##### Gate result
+
+G04-A PASS, G04-B PASS offline, G04-C PASS restricted to mocks. FFB-04 and G01 PARTIAL.
+
+#### INT-00 — Isolated bridge research (2026-12-14)
+
+##### Objective and scope
+
+Evaluate a possible input and telemetry boundary on synthetic data. Research only.
+
+##### Delivered work
+
+Seven experiments on contracts, short transitions, torque ambiguity, the Tier A mock, faults and local cost.
+
+##### Interfaces, data and files
+
+None published. The experimental records depended on the compiler and were replaced by RDB1 in INT-01A.
+
+##### Defects, findings and corrections
+
+Early runs passed 2, 5 and 6 of 7 groups before test assumptions were corrected. An ordinary payload copy
+cannot establish safe concurrent access.
+
+##### Verification
+
+Software and simulation: 7 of 7 groups in Debug and Release.
+
+##### Measurements
+
+Local process costs only. Not comparable with game, device or motor latency.
+
+##### Safety and authorization
+
+No controller, game or driver access.
+
+##### Limitations and carried items
+
+A safe interface to a game was not shown to exist.
+
+##### Gate result
+
+Research complete. No gate changed.
+
+#### INT-01A — Offline wire contracts and restricted replay (2026-12-15)
+
+##### Objective and scope
+
+Define versioned input and telemetry records and a restricted mock replay for trusted synthetic peers.
+
+##### Delivered work
+
+Little-endian RDB1 encoders and decoders, golden vectors, loss-latching ordered actions, a bounded queue, a
+Windows test channel and an inert host that uses the existing solver and mock session.
+
+##### Interfaces, data and files
+
+`core/bridge`, `adapters/transport`, `apps/offline`, `schemas/RDB1.md`, `docs/INT_01A.md` and `tests/int01`.
+
+##### Defects, findings and corrections
+
+An independent audit (INT-01A-AUDIT) raised six findings, AUD-01 to AUD-06. The main ones: a receive call could
+block longer than its budget, valid denial states could not be encoded, and large queues could overflow a
+default thread stack. None broke offline fail-closed behaviour.
+
+##### Verification
+
+73 of 73 groups in MSVC Debug, Release and ASan, repeated by the audit. GCC O2, ASan+UBSan and TSan passed for
+the portable groups.
+
+##### Measurements
+
+A 1 ms sleep woke up to about 16 ms late. It is a diagnostic and not a scheduler.
+
+##### Safety and authorization
+
+Offline only. The host does nothing unless a replay is requested.
+
+##### Limitations and carried items
+
+Checksums provide no authentication. Only one prescribed logical clock was tested.
+
+##### Gate result
+
+G1 (input contract) PASS, G2 (telemetry and local transport) PASS offline, G3 (eligibility) PASS restricted.
+Adoption conditional on the audit findings.
+
+#### INT-01A-R1 — Audit remediation (2026-12-15)
+
+##### Objective and scope
+
+Fix AUD-01 to AUD-06 without changing any RDB1 byte.
+
+##### Delivered work
+
+One absolute deadline for each receive call, a private job for each test child, separate validity and
+eligibility checks, stronger test oracles and queue storage outside the thread stack.
+
+##### Interfaces, data and files
+
+`core/ffb/telemetry.*`, `core/bridge`, `adapters/transport/section.hpp`, `tests/int01`, the build files and the
+source guard. The decoder now returns valid denial records, and callers decide participation.
+
+##### Defects, findings and corrections
+
+All six findings were reproduced first and then fixed. A later independent review (INT-01A-R1-DELTA) found no
+defect in the fixes. It asked for a rebase, a deterministic late-lock test and wider source checks.
+
+##### Verification
+
+79 of 79 groups in MSVC Debug, Release and ASan. 23 of 23 compiled mutants detected. GCC suites passed.
+
+##### Measurements
+
+With a 5 ms budget, all 400 test receives timed out logically. Observed wall time had a median of 10.5 ms and a
+maximum of 17.8 ms, so this is not a hard bound.
+
+##### Safety and authorization
+
+Offline only. Denial records fail closed and renew nothing.
+
+##### Limitations and carried items
+
+G2-TRUST and G3-CLOCK remain open.
+
+##### Gate result
+
+AUD-01 to AUD-06 fixed offline. Superseded by INT-01A-R2 for adoption.
+
+#### FFB-04-T0 — Supervised read-only capability query (2026-12-17)
+
+##### Objective and scope
+
+Read the identity and the driver-declared capabilities of one real wheel, a Thrustmaster T300 RS GT. The owner
+was present and gave one separate authorization for each session. No acquisition, effect, property write or
+motor command.
+
+##### Delivered work
+
+Three sessions with a private diagnostic that is not part of this repository.
+
+##### Interfaces, data and files
+
+None published. Device identifiers and raw records stay private.
+
+##### Defects, findings and corrections
+
+Sessions 1 and 2 ended with exit status 3. The record of session 1 was lost when its console closed. In
+session 2 every device call succeeded, and the program rejected a documented driver flag that describes a
+user-mode data path. FFB-04-T0-R1 corrected that rule.
+
+##### Verification
+
+Session 3 passed: 30 recorded calls, none failed, and the same identity as in session 2. Evidence class:
+physical read-only query.
+
+##### Measurements
+
+Driver declarations only. They are not a measured update rate, torque or latency.
+
+##### Safety and authorization
+
+Every authorization was used once and is spent. The owner then withdrew all permission for physical access,
+including read-only access.
+
+##### Limitations and carried items
+
+A declared force-feedback capability is not applied torque. Acquisition was not exercised, so DEF-01 was not
+covered.
+
+##### Gate result
+
+G04-D PASS, read only. G04-E BLOCKED. FFB-04 and G01 PARTIAL. FFB-05 NO GO.
+
+#### FFB-04-T0-R1 — Capability policy correction (2026-12-17)
+
+##### Objective and scope
+
+Explain the exit status of the first two sessions and correct the capability rule offline.
+
+##### Delivered work
+
+Named rejection and gap predicates, a separate time window for operator entry and a durable private session
+journal.
+
+##### Interfaces, data and files
+
+`core/hardware/bench.*` and `tests/ffb04`, with the new groups `ffb04_policy`, `ffb04_gate` and
+`ffb04_journal`. The file journal itself is private and is compiled out of this tree.
+
+##### Defects, findings and corrections
+
+The rule treated the emulated-data-path flag as a fault. It is now reported as information. All identity,
+count, descriptor and actuator checks remain.
+
+##### Verification
+
+65 of 65 groups in MSVC Debug, Release and ASan. The seven FFB-04 groups passed 21 of 21 GCC runs. Four negative
+controls failed as intended.
+
+##### Measurements
+
+Not applicable. Offline replay of a recorded capability set.
+
+##### Safety and authorization
+
+No device access in this package.
+
+##### Limitations and carried items
+
+The message pump, release behaviour and driver cancellation of a future bench are unproven.
+
+##### Gate result
+
+Offline correction complete. It was confirmed by session 3 of FFB-04-T0.
+
+#### INT-01A-R2 — Rebase and image-audit correction (2026-12-18)
+
+##### Objective and scope
+
+Bring INT-01A onto the tree that contains FFB-04-T0-R1 and restore the complete binary audit.
+
+##### Delivered work
+
+A merge of both lines, deterministic late-lock tests, wider isolation checks and, in INT-01A-R2-FIX, a source
+fix for the audit finding.
+
+##### Interfaces, data and files
+
+`CMakeLists.txt`, `tests/ffb04/bench.cpp`, `tests/int01`, the source guard and `docs/INT_01A.md`. New option
+`RD_PRIVATE_BENCH_JOURNAL`. RDB1 bytes are unchanged.
+
+##### Defects, findings and corrections
+
+The FFB-04 test used `std::filesystem`, which linked a device I/O entry point into Debug and ASan images. The
+independent review (INT-01A-R2-DELTA) required the original audit to pass without an exception. The test now
+uses plain C runtime calls, and the unmodified audit passes.
+
+##### Verification
+
+82 of 82 groups in MSVC Debug, Release and ASan before the fix. After the fix, the image audit and ten targeted
+groups passed in each configuration. GCC passed 21 of 21 FFB-04 runs.
+
+##### Measurements
+
+No timing claim.
+
+##### Safety and authorization
+
+Offline only.
+
+##### Limitations and carried items
+
+The full suite after the fix was deferred to UQ-01.
+
+##### Gate result
+
+Qualified by UQ-01.
+
+#### FFB-04-T1-OFFLINE — Private offline supervisor prototype (2026-12-18)
+
+##### Objective and scope
+
+Model the process design of a future supervised bench with mocks only, after physical access was withdrawn.
+
+##### Delivered work
+
+A separate private project: a supervisor state machine, a grant ledger with crash recovery, a mock owner process
+and fault injection. It is not published and no target of this repository uses it.
+
+##### Interfaces, data and files
+
+Public effect: `ffs::cleanIdle` in `core/hardware/bench.hpp` decides whether a device state word may count as
+idle after cleanup, with tests in `tests/ffb04/bench.cpp`.
+
+##### Defects, findings and corrections
+
+Audit findings were closed in three revisions (R1 to R3). R3 fixed a GCC compile error and added a warm-up for
+the first launch of a newly built test process. No deadline was changed.
+
+##### Verification
+
+Private harness 17 of 17 groups in MSVC Debug, Release and ASan. Its five portable groups passed under GCC O2,
+ASan+UBSan and TSan. The guard selftest claims of that time are corrected in PUB-02.
+
+##### Measurements
+
+The first launch of a fresh test process took 0.5 s to 8.6 s, against about 20 to 40 ms when warm.
+
+##### Safety and authorization
+
+Mock only. Ending a process is not driver cancellation, motor expiry or mechanical zero.
+
+##### Limitations and carried items
+
+No physical backend exists. The owner accepted the state-word rule (DR-T1-04) for offline work only.
+
+##### Gate result
+
+Offline prototype qualified. G04-E BLOCKED.
+
+#### UQ-01 — Unified offline candidate and public projection (2026-12-18)
+
+##### Objective and scope
+
+Qualify the INT-01A and FFB-04 changes together and build a separate public projection.
+
+##### Delivered work
+
+One unified private tree, a public projection from an explicit file list, and a public mode in the source guard.
+
+##### Interfaces, data and files
+
+`scripts/public/source_guard.py`, `build.ps1`, `projection_public.txt` and `tests/int01/registration.py`.
+
+##### Defects, findings and corrections
+
+The first two public runs passed 81 of 82 groups. The registration test copied an incomplete tree, and its
+repair first excluded files whose names start with `build`. It now excludes directories only.
+
+##### Verification
+
+Final archives: 82 of 82 groups, private and public, in MSVC Debug, Release and ASan. GCC passed 21 of 21 FFB-04
+runs and 33 of 33 INT-01A runs. 27 of 27 negative controls behaved as expected.
+
+##### Measurements
+
+No new timing claim.
+
+##### Safety and authorization
+
+Offline only. Nothing was published.
+
+##### Limitations and carried items
+
+Two findings in the private prototype were closed by its revision R3.
+
+##### Gate result
+
+Qualified for an owner decision.
+
+#### ADOPT-01 — Offline adoption of the unified tree (2026-12-18)
+
+##### Objective and scope
+
+Adopt UQ-01 and the private prototype into the private development tree.
+
+##### Delivered work
+
+172 source files, verified by digest, with a rollback copy.
+
+##### Interfaces, data and files
+
+No interface change.
+
+##### Defects, findings and corrections
+
+None.
+
+##### Verification
+
+Integrity verification only. Test results were inherited from UQ-01.
+
+##### Measurements
+
+Not applicable.
+
+##### Safety and authorization
+
+Owner approval for offline adoption. DR-02, the participation rule in the bench context, was confirmed for
+offline work only.
+
+##### Limitations and carried items
+
+All physical gates unchanged.
+
+##### Gate result
+
+ADOPTED OFFLINE in the private tree. Not a publication.
+
+#### INT-02 — Standalone offline integration host (2026-12-18)
+
+##### Objective and scope
+
+Connect the wire records, scheduling, solver, mock session and an inert sink in one local program.
+
+##### Delivered work
+
+The host core, five demo scenarios with a JSON trace, the `rd_int02_host` program and seven test groups.
+
+##### Interfaces, data and files
+
+`core/bridge/host.*`, `apps/offline/int02_host.cpp`, `docs/INT_02.md` and `tests/int02`.
+
+##### Defects, findings and corrections
+
+Five local defects were fixed before the first freeze. The independent review INT-02-Q (2026-12-19) then found
+two blocking defects. A full sink queue latched the host (Q-F01). A failed measured run returned success (Q-F02):
+one 1000 Hz run had stopped after 3 ticks. The review also corrected statements about capacities, clocks and test
+coverage.
+
+##### Verification
+
+89 of 89 groups in MSVC Debug, Release and ASan. These results did not reveal Q-F01 and Q-F02. GCC O2 and
+ASan+UBSan passed in the review, and the TSan variant did not compile.
+
+##### Measurements
+
+200 ms host windows, superseded by the longer INT-02-R1 runs.
+
+##### Safety and authorization
+
+Synthetic data and an in-memory sink only.
+
+##### Limitations and carried items
+
+Findings Q-F01 to Q-F10 were carried to INT-02-R1.
+
+##### Gate result
+
+CONDITIONAL after review. Not adopted in this form.
+
+#### INT-02-R1 — Host remediation and independent review (2026-12-19)
+
+##### Objective and scope
+
+Close the INT-02-Q findings and have the result reviewed independently (INT-02-R1Q).
+
+##### Delivered work
+
+- Overflow ends the grant, and every queued command is recorded as rejected, also after shutdown.
+- Input backlog delays output instead of using an old sample, within the existing lease.
+- Diagnostics report attempted, completed and skipped ticks and the first failure.
+- Time never moves backwards across host calls, and the first fault is kept.
+
+##### Interfaces, data and files
+
+`core/bridge/host.*`, `apps/offline/int02_host.cpp`, `docs/INT_02.md` and `tests/int02`. Group 89 now checks the
+diagnostics report and not only the exit status.
+
+##### Defects, findings and corrections
+
+INT-02-R1Q verified Q-F01 to Q-F10 closed within scope. Q-F11 was informational. Q-F12 was a misplaced owner
+backup archive, which was moved with its digest unchanged. Two observations remain open. N1: with more than four
+queued telemetry records, one step uses an older record, bounded by that record's lease. N2: a sink time far in
+the future makes the host refuse all later work, and a new host is required.
+
+##### Verification
+
+The eight target groups passed in MSVC Release, Debug and ASan, and again in the review's fresh Release build.
+Checks per INT-02 group: 109, 73, 87, 494, 316, 44 and 211. GCC 15.2 passed 18 of 18 runs, and 73 added edge
+checks passed. The full public suite was not run in that package.
+
+##### Measurements
+
+See *Performance and resource use*. Both 1000 Hz runs were incomplete and returned exit status 6.
+
+##### Safety and authorization
+
+Offline only.
+
+##### Limitations and carried items
+
+One owner thread performs every host call. Release builds do not enforce this.
+
+##### Gate result
+
+GO for offline adoption.
+
+#### ADOPT-02 — Offline adoption of INT-02-R1 (2026-12-19)
+
+##### Objective and scope
+
+Adopt the reviewed INT-02-R1 change into the private development tree.
+
+##### Delivered work
+
+9 files added, 7 modified and none deleted. The private tree has 181 source files.
+
+##### Interfaces, data and files
+
+As INT-02-R1.
+
+##### Defects, findings and corrections
+
+Confirmed that the selftest of the private isolation guard gave false detections. Left open for PUB-02.
+
+##### Verification
+
+Static and binary audits, then 8 of 8 target groups in one Release run.
+
+##### Measurements
+
+None.
+
+##### Safety and authorization
+
+Owner approval for offline adoption only.
+
+##### Limitations and carried items
+
+The private status documents still described the previous state. PUB-02 prepares their correction.
+
+##### Gate result
+
+ADOPTED OFFLINE in the private tree. Not a publication.
+
+#### PUB-02 — Release preparation for 0.5.0-alpha (2026-12-19)
+
+##### Objective and scope
+
+Prepare and qualify this source tree, and repair the private guard selftest. No publication step.
+
+##### Delivered work
+
+The public projection from the adopted tree, this entry, current documentation and the version change. In the
+private tree, the selftest now requires a clean complete copy first and accepts a detection only when it names
+the injected change.
+
+##### Interfaces, data and files
+
+`VERSION`, documentation, `tests/ffb04/portable.sh`, `scripts/ffb02_portable.sh`,
+`scripts/public/test_check_changelog.py` and the line endings of `scripts/public/source_guard.py`. The C++ sources, the CMake files, the fixtures and the public file list are
+byte-identical to the INT-02-R1 public preview.
+
+##### Defects, findings and corrections
+
+- **T1-SELFTEST-FP (private).** The selftest copied the tree with a name filter that dropped the source file
+  `scripts/public/build.ps1`. Every copy failed for that reason, so its 11 detections proved nothing. The guard
+  itself was sound: an independent check on complete copies detected 11 of 11 changes.
+- **PUB02-F1 and PUB02-F2.** Two public GCC scripts could not complete. The GCC run of the first frozen archive of
+  this package found PUB02-F2, and the archive was rebuilt. See *Fixed*.
+- `scripts/public/source_guard.py` had changed from LF to CRLF in the private tree. This tree keeps the published LF
+  form. Its content is unchanged.
+
+##### Verification
+
+Repaired selftest: 13 of 13 controls detected for the right reason, and 11 of 11 deliberate failure cases
+handled as stated. The results for this tree are in the release notes.
+
+##### Measurements
+
+None added to this file.
+
+##### Safety and authorization
+
+Offline only. No device or game access.
+
+##### Limitations and carried items
+
+Hosted CI has not run on this tree.
+
+##### Gate result
+
+Prepared for owner review. Publication needs separate approvals.
 
 ## [0.4.0-alpha] - 2026-12-14
 

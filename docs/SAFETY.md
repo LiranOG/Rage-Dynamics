@@ -13,7 +13,9 @@ development decisions.
 | Item | Status |
 |---|---|
 | Physical motor output | **Not implemented and prohibited.** No code in this repository creates device effects or sends force commands to hardware. |
-| Next hardware milestone (FFB-04) | **Not authorized.** |
+| FFB-04, non-actuating bench | `PARTIAL`: offline contract and one supervised read-only capability query (G04-D). The supervised device bench (G04-E) is `BLOCKED`. No physical access is authorized. |
+| FFB-05, first physical output | `NO GO`. |
+| Physical expiry, mechanical zero, containment | `UNVERIFIED`. |
 | G01 hardware gate | `PARTIAL`: input-only checks passed historically; output was never tested. |
 | Calibration | `INVALID`: no validated relation between commands and rim torque exists. |
 | Motor polarity | `UNKNOWN`. |
@@ -48,6 +50,10 @@ tested mock envelope:
   proof of race freedom and no real-time guarantee on a general-purpose OS.
 - **Detector.** The growth monitor caught every growing case in a narrow synthetic held-out family with no
   false alarm in that set. It is not a general oscillation or instability detector.
+
+The offline integration host ends in a sink that only records or rejects commands. Its rejections and its
+observed zero are entries in memory. They are not evidence that a device would stop. Ending a test process is also
+not driver cancellation, effect expiry or mechanical zero.
 
 ## Fixture values are not safety values
 

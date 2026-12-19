@@ -276,30 +276,48 @@ Fault coherent(const InputFrame& in, const TelemetryFrame& t, std::span<const Ri
     }
     return Fault::none;
 }
+namespace {
+// Frame-level structural checks, in the historical inspect() order.
+Fault frame(const TelemetryFrame& t, const AdapterCapabilities& c, Session session, Ns now, Freshness age,
+            const TelemetryFrame* prior) noexcept {
+    if (auto error = validate(c); error != Fault::none)
+        return error;
+    if (auto error = validate(t.header, Source::telemetry, session, now, prior ? &prior->header : nullptr);
+        error != Fault::none)
+        return error;
+    if (t.capabilityRevision != c.revision || t.adapter != c.adapter || t.build != c.build)
+        return Fault::capabilities;
+    if (t.layout != c.layout)
+        return Fault::layout;
+    if (prior && (t.nativePeriod != prior->nativePeriod || t.adapter != prior->adapter ||
+                  t.build != prior->build || t.capabilityRevision != prior->capabilityRevision))
+        return Fault::capabilities;
+    if (!sequence(t.physicsSeq) || (prior && t.physicsSeq <= prior->physicsSeq))
+        return Fault::order;
+    if (!std::isfinite(t.stepSeconds) || t.stepSeconds <= 0 || t.stepSeconds >= 1 || !t.nativePeriod ||
+        t.nativePeriod >= second)
+        return Fault::time;
+    if (now - t.header.sampled >= age.telemetry)
+        return Fault::staleTelemetry;
+    return Fault::none;
+}
+} // namespace
+Fault structure(const TelemetryFrame& t, const AdapterCapabilities& c, Session session, Ns now, Freshness age,
+                const TelemetryFrame* prior, const Chronology* history) noexcept {
+    if (auto error = frame(t, c, session, now, age, prior); error != Fault::none)
+        return error;
+    if (auto error = masks(t, c); error != Fault::none)
+        return error;
+    Eligibility unused{}; // samples() also derives usability; only its structural verdict is kept here.
+    return samples(unused, t, c, now, age, prior, history);
+}
 Eligibility inspect(const TelemetryFrame& t, const AdapterCapabilities& c, Session session, Ns now,
                     Freshness age, Policy policy, Domain d, Mask required, bool allowUnverified,
                     const TelemetryFrame* prior, const Chronology* history) noexcept {
     Eligibility e{};
     e.required = required;
-    if (auto error = validate(c); error != Fault::none)
+    if (auto error = frame(t, c, session, now, age, prior); error != Fault::none)
         return {error};
-    if (auto error = validate(t.header, Source::telemetry, session, now, prior ? &prior->header : nullptr);
-        error != Fault::none)
-        return {error};
-    if (t.capabilityRevision != c.revision || t.adapter != c.adapter || t.build != c.build)
-        return {Fault::capabilities};
-    if (t.layout != c.layout)
-        return {Fault::layout};
-    if (prior && (t.nativePeriod != prior->nativePeriod || t.adapter != prior->adapter ||
-                  t.build != prior->build || t.capabilityRevision != prior->capabilityRevision))
-        return {Fault::capabilities};
-    if (!sequence(t.physicsSeq) || (prior && t.physicsSeq <= prior->physicsSeq))
-        return {Fault::order};
-    if (!std::isfinite(t.stepSeconds) || t.stepSeconds <= 0 || t.stepSeconds >= 1 || !t.nativePeriod ||
-        t.nativePeriod >= second)
-        return {Fault::time};
-    if (now - t.header.sampled >= age.telemetry)
-        return {Fault::staleTelemetry};
     if (required & ~allFields)
         return {Fault::mask};
     if (auto error = masks(t, c); error != Fault::none)

@@ -3,8 +3,8 @@
 
 Run: python -I -B scripts/public/test_check_changelog.py
 The real CHANGELOG.md must pass as it is. The mutation tests start from a canonical pre-publication form
-of it (first release Pending, no link definitions, empty Unreleased), so they keep working after releases
-are dated. Each negative test applies one mutation in memory and expects a specific failure.
+of it (only the first release, Pending, no link definitions, empty Unreleased), so they keep working after
+releases are dated or added. Each negative test applies one mutation in memory and expects a specific failure.
 """
 import datetime
 import importlib.util
@@ -24,8 +24,10 @@ RAW = (ROOT / "CHANGELOG.md").read_bytes().decode("utf-8")
 
 def pre_publication(text):
     """Canonical baseline for the mutation tests, derived from the current file whatever its state."""
+    newest = re.search(r"(?m)^## \[\d", text).start()  # PUB-02: drop entries newer than the first release
+    text = text[:newest] + text[re.search(r"(?m)^## \[0\.4\.0-alpha\] - ", text).start():]
     text = re.sub(r"(?m)^## \[0\.4\.0-alpha\] - \d{4}-\d{2}-\d{2}$", "## [0.4.0-alpha] - Pending", text)
-    text = re.sub(r"(?m)^\[(?:Unreleased|0\.4\.0-alpha)\]: \S+\n?", "", text)
+    text = re.sub(r"(?m)^\[(?:Unreleased|\d[^\]]*)\]: \S+\n?", "", text)
     start = text.index("## [Unreleased]\n") + len("## [Unreleased]\n")
     end = text.index("\n## ", start) + 1
     text = text[:start] + "\n- No changes yet.\n\n" + text[end:]
@@ -33,7 +35,8 @@ def pre_publication(text):
 
 
 TEXT = pre_publication(RAW)
-VERSION = (ROOT / "VERSION").read_bytes().decode("ascii").strip()
+CURRENT = (ROOT / "VERSION").read_bytes().decode("ascii").strip()
+VERSION = cc.FIRST_PUBLIC_VERSION  # the version of the mutation baseline TEXT
 TEMPLATE = (ROOT / cc.TEMPLATE).read_bytes().decode("utf-8")
 TODAY = datetime.date(2027, 1, 31)
 REPO = cc.REPOSITORY
@@ -63,7 +66,7 @@ def published_state(text, date="2026-12-15"):
 
 class Positive(unittest.TestCase):
     def test_current_changelog_passes(self):
-        self.assertEqual(run(RAW), [])
+        self.assertEqual(run(RAW, version=CURRENT), [])
 
     def test_pre_publication_baseline_passes(self):
         self.assertEqual(run(), [])
@@ -109,6 +112,18 @@ class Negative(unittest.TestCase):
 
     def test_missing_version_entry(self):
         self.expect(run(version="0.5.0-alpha"), r"no release entry for VERSION 0\.5\.0-alpha")
+
+    def test_current_file_without_its_version_entry(self):
+        start, end = release_block(RAW, CURRENT)
+        self.expect(run(RAW[:start] + RAW[end:], version=CURRENT), rf"no release entry for VERSION {re.escape(CURRENT)}")
+
+    def test_link_for_pending_release_after_published_one(self):
+        text = published_state(TEXT)
+        start, end = release_block(text, "0.4.0-alpha")
+        entry = text[start:end].replace("## [0.4.0-alpha] - 2026-12-15", "## [0.5.0-alpha] - Pending")
+        text = text[:start] + entry + text[start:] + f"[0.5.0-alpha]: {REPO}/compare/v0.4.0-alpha...v0.5.0-alpha\n"
+        self.assertEqual(run(text, version="0.5.0-alpha"),
+                         ["[0.5.0-alpha] link defined for a release that is still Pending"])
 
     def test_duplicate_release(self):
         start, end = release_block(TEXT, "0.4.0-alpha")

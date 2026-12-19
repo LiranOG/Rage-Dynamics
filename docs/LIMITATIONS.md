@@ -5,7 +5,13 @@ form. Numbers refer to the synthetic test sets and host runs named here; they do
 
 ## Scope limitations
 
-- **No physical FFB output.** Not implemented and prohibited. FFB-04 is not authorized.
+- **No physical FFB output.** Not implemented and prohibited. FFB-04 is `PARTIAL`: its offline contract exists and
+  one read-only capability query passed (G04-D). The supervised device bench (G04-E) is `BLOCKED` and the first
+  physical output (FFB-05) is `NO GO`. No permission for physical access exists, not even read-only.
+- **The read-only query is not force evidence.** It showed identity and driver-declared capabilities of one wheel.
+  Physical effect expiry, mechanical zero and actuator containment are `UNVERIFIED`.
+- **Synthetic integration only.** The offline host uses synthetic input and telemetry and an in-memory sink. The
+  decisions on participation (DR-02) and cleanup state words (DR-T1-04) are accepted for offline work only.
 - **G01 is `PARTIAL`.** Historical supervised **input-only** results on a Thrustmaster T300 passed. They are
   not physical validation of the FFB code in this release, which never ran against hardware.
 - **Calibration `INVALID`, motor polarity `UNKNOWN`.** No steering-rack or rim torque calibration in
@@ -35,6 +41,22 @@ form. Numbers refer to the synthetic test sets and host runs named here; they do
 | PUB-F06 | Test observation | Open; mechanism identified | In a deliberately harsh emulation (the full ASan suite, `-j 4`, pinned to 2 cores), the historical input-hardening group `guided` (#20) failed in 3 of 9 runs. Its scripted calibration capture samples at 250 Hz over a 100 ms window. Under CPU starvation, 21–22 of its 25 slots were missed, and the "insufficient samples" quality gate rejected the pose (fail-closed). It has never failed on the hosted runner or in normal local runs. No change was made. |
 | PUB-F02 | Test infrastructure | Open, cause unknown | During PUB-01 release verification, one MSVC ASan run of the `adapter` group stalled at process start. The group is `rd_hardening` with an injected device double, so there is no device access. At the stall there was one thread and no user-mode CPU. The run was terminated and is recorded as a failure. Over PUB-01 there was **1 stall in 99 MSVC ASan executions of `adapter`**: four full-suite ASan runs (one of them the stalled run) and 95 stress repeats (40 sequential, 40 four-way parallel, 15 CTest repeats). The other 98 passed. Debug and Release executions are not counted. A later passing run does not show that the cause is fixed. `scripts/public/build.ps1` applies a 600 s default test timeout, so a stall fails instead of waiting. See [EVIDENCE_SUMMARY.md](EVIDENCE_SUMMARY.md). |
 
+## Open findings of the offline integration host
+
+| ID | Area | Status | Summary |
+|---|---|---|---|
+| 1 kHz availability | Host timing | Open | Two measured 2,000 ms runs at 1000 Hz completed 1998 and 1999 of 2000 ticks and returned exit status 6. Runs at 250 and 500 Hz completed. These are single-host measurements. Virtual-clock runs at 1000 Hz say nothing about availability. |
+| Group 89 | Test sensitivity | Open | `int02_diagnostics` includes a measured 500 Hz run of 120 ms that must complete. A heavily loaded machine can fail it. Report such a failure; do not repeat the run until it passes. |
+| N1 | Telemetry backlog | Open | With more than four queued telemetry records, one step computes from an older record. The command lease stays bounded by that record's own expiry. |
+| N2 | Far-future sink time | Open, fails closed | A sink service time far in the future raises the shared time floor. Every later step and grant is refused, and a new host object is required. |
+| Owner thread | Concurrency | Documented contract | One thread must perform every host call. Debug builds assert this. Release builds do not enforce it. |
+| G2-TRUST | Transport | Open | The test transport accepts trusted local processes. Checksums do not authenticate a peer. |
+| G3-CLOCK | Time | Open | Only one prescribed logical clock is supported. No conversion from another clock exists. |
+| DEF-01 | Physical input | Handled, not retested | The tested wheel reports a synthetic centred state after acquisition. The bounded warm-up was not exercised again in this release. |
+
+The GCC ThreadSanitizer runs cover the portable tests, which are almost entirely single-threaded. The Windows test
+channel and its child processes are not covered by ThreadSanitizer.
+
 ## Evidence limits by gate (FFB-03, offline)
 
 - **E-1 low-frequency growth.** 36 of 36 held-out growing cases detected, 0 of 252 benign controls
@@ -51,7 +73,7 @@ form. Numbers refer to the synthetic test sets and host runs named here; they do
   afterwards. 69 producer wake-ups were at least one period late. Debug and ASan runs showed 594/600 with
   68 and 64 late wake-ups. These are host timings only.
 - **Regression.** 57 of 57 CTest groups passed in MSVC Debug, Release and ASan in FFB-03 and again in PUB-01.
-  PUB-01-FIX1 appended an eighth FFB-03 group, `ffb03_waits`, so a full run now registers 58.
+  PUB-01-FIX1 appended an eighth FFB-03 group, `ffb03_waits`, so a full run registered 58 in 0.4.0-alpha. This release registers 89.
   GCC portable and TSan runs are supplements, not full platform support.
 
 ## Things that were never tested

@@ -7,21 +7,22 @@ numbers below are tentative.
 
 ## Current position
 
-`0.4.0-alpha` is the offline FFB-03 baseline: synthetic Tier A solver, mock output pipeline, watchdog and
-lease expiry. Physical output is prohibited and game integration is blocked. See [docs/PROJECT_STATUS.json](docs/PROJECT_STATUS.json).
+`0.5.0-alpha` connects the synthetic Tier A solver and the mock session to versioned synthetic input and telemetry
+records in one offline program (INT-02). `0.4.0-alpha` was the offline FFB-03 baseline. Physical output is prohibited and game integration is blocked. See [docs/PROJECT_STATUS.json](docs/PROJECT_STATUS.json).
 
 ## Milestones
 
 | Milestone | Content | Physical output | Prerequisites | Tentative version |
 |---|---|---|---|---|
 | PUB-01, PUB-01-PUBLISH | Public source preview: documentation, GPL-3.0-only license, engineering changelog, offline CI, provenance and publication gates | None | Owner approval of each publication step | `v0.4.0-alpha` |
-| FFB-04 | Device bench without torque: capability report, exclusive-ownership lifecycle, stop path | None intended | FFB-03 plus explicit owner authorization and a written hardware safety plan | — |
-| FFB-05 | Low-gain bring-up, Tier A only: torque sign, honoured effect duration, update rate, fault handling, stability. Would complete G01. | Yes, low gain | FFB-04 plus separate written authorization with command, gain and session caps | `v0.5.0-alpha` |
-| FFB-06 | Device characterization: dead band, linearity, validated lookup format, calibration record with uncertainty | Yes | FFB-05 plus an approved measurement method | `v0.6.0-alpha` |
-| FFB-07 | Tier B estimator on synthetic data with uncertainty labels; physics *estimation* only, never writing vehicle physics | None | FFB-02 (FFB-06 optional for calibrated units) | `v0.7.0-alpha` |
-| FFB-08 | Game adapter, read-only shadow mode | Tier A only | **Blocked**: requires an authorized game environment and a permitted interface | `v0.8.0-beta` (only if verified) |
+| INT-01A, INT-02, PUB-02 | Synthetic wire records, offline integration host, public release preparation | None | Owner approval of each publication step | `v0.5.0-alpha` |
+| FFB-04 | Device bench without torque: capability report, exclusive-ownership lifecycle, stop path. **Partial**: the offline contract exists and the read-only capability report passed; the supervised bench (G04-E) is blocked | None intended | New explicit owner authorization, a written hardware safety plan and proven host behaviour | Not assigned |
+| FFB-05 | Low-gain bring-up, Tier A only: torque sign, honoured effect duration, update rate, fault handling, stability. Would complete G01. | Yes, low gain | FFB-04 plus separate written authorization with command, gain and session caps | Not assigned |
+| FFB-06 | Device characterization: dead band, linearity, validated lookup format, calibration record with uncertainty | Yes | FFB-05 plus an approved measurement method | Not assigned |
+| FFB-07 | Tier B estimator on synthetic data with uncertainty labels; physics *estimation* only, never writing vehicle physics | None | FFB-02 (FFB-06 optional for calibrated units) | Not assigned |
+| FFB-08 | Game adapter, read-only shadow mode | Tier A only | **Blocked**: requires an authorized game environment and a permitted interface | Not assigned |
 | FFB-09 | Live Tier B/C feedback from real telemetry | Yes | **Blocked**: FFB-08 and real-telemetry safety evidence | — |
-| UI (optional) | Configuration and diagnostics interface | — | Stable contracts | `v0.9.0-beta` (if applicable) |
+| UI (optional) | Configuration and diagnostics interface | — | Stable contracts | Not assigned |
 | QA and release | Independent QA, packaging, install and uninstall, signed binaries if a process exists | — | All prior gates | `v1.0.0-rc.1`, `v1.0.0` |
 
 ## Dependencies and blocked work
@@ -57,6 +58,7 @@ game environment and a documented or permitted interface exist.
 
 ## Open items carried forward
 
-Stuck-actuator containment; host overrun and availability; per-cause stop telemetry and dropped-queue
+Stuck-actuator containment; host overrun and 1000 Hz availability; telemetry backlog (N1) and far-future sink time
+(N2) in the offline host; G2-TRUST and G3-CLOCK; per-cause stop telemetry and dropped-queue
 diagnostics; WP03-INPUT-01; WP03-R-CLUTCH-01; legacy findings X-05, X-07, X-10 and A01; real device
 polarity and calibration. See [docs/LIMITATIONS.md](docs/LIMITATIONS.md).

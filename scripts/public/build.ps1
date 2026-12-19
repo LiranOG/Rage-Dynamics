@@ -23,19 +23,25 @@
 .EXAMPLE
   powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/public/build.ps1 -Label local1
 .EXAMPLE
-  pwsh -NoProfile -File scripts/public/build.ps1 -Label ci -Presets release -ExpectedTests 58
+  pwsh -NoProfile -File scripts/public/build.ps1 -Label ci -Presets release -ExpectedTests 89
+.EXAMPLE
+  pwsh -NoProfile -File scripts/public/build.ps1 -Label pub -PrivateBenchJournal Off -ExpectedTests 89
+  A public projection has no private diagnostic journal header and must select Off explicitly.
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]{1,40}$')][string]$Label,
     [ValidateSet('debug', 'release', 'asan')][string[]]$Presets = @('debug', 'release', 'asan'),
     [ValidateRange(1, 64)][int]$Jobs = 4,
-    [ValidateRange(0, 1000)][int]$ExpectedTests = 58,
+    [ValidateRange(0, 1000)][int]$ExpectedTests = 89,
     # Timeout for tests that do not set their own TIMEOUT property. Those groups historically finish in
     # under 15 s; a bounded default turns a stalled test into a recorded failure instead of a long wait.
     [ValidateRange(60, 3600)][int]$DefaultTestTimeout = 600,
     # After all three presets pass, run scripts/ffb03_images.py (dumpbin import and symbol audit).
-    [switch]$ImageAudit
+    [switch]$ImageAudit,
+    # UQ-01: RD_PRIVATE_BENCH_JOURNAL. On (default) is the private tree. A public projection must pass Off;
+    # On without apps/ffb_bench/journal.hpp stops at configure. The value is recorded in each preset log.
+    [ValidateSet('On', 'Off')][string]$PrivateBenchJournal = 'On'
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
@@ -128,11 +134,12 @@ foreach ($preset in $Presets) {
     }
     Write-Log $log ("RAGE DYNAMICS {0} preset={1} MSVC={2} SDK={3}" -f ((Get-Content -LiteralPath VERSION -TotalCount 1)), $preset, $env:VCToolsVersion, $env:WindowsSDKVersion)
     Write-Log $log ("PowerShell {0}" -f $PSVersionTable.PSVersion)
+    Write-Log $log ("RD_PRIVATE_BENCH_JOURNAL={0}" -f $PrivateBenchJournal.ToUpperInvariant())
     $ok = $true
     foreach ($step in @(
             @('cmake', @('--version')),
             @('ninja', @('--version')),
-            @('cmake', @('--preset', $preset, '-B', $tree)),
+            @('cmake', @('--preset', $preset, '-B', $tree, "-DRD_PRIVATE_BENCH_JOURNAL=$($PrivateBenchJournal.ToUpperInvariant())")),
             @('cmake', @('--build', $tree, '-j', "$Jobs")),
             # Verbose output keeps each group's check counts in the log for regression comparison.
             @('ctest', @('--test-dir', $tree, '-V', '--no-tests=error', '--timeout', "$DefaultTestTimeout", '-j', "$Jobs")))) {

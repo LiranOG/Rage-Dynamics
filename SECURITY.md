@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---|---|
-| `0.4.0-alpha` (latest preview) | Best effort, research preview |
-| Older snapshots | No |
+| `0.5.0-alpha` (latest preview) | Best effort, research preview |
+| `0.4.0-alpha` and older snapshots | No |
 
 Alpha software has no service-level commitment. Fixes land on `main` and in the next preview.
 

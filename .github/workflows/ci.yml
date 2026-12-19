@@ -34,7 +34,7 @@ jobs:
       - name: Changelog check self-test (positive and negative cases)
         run: python3 -I -B scripts/public/test_check_changelog.py
       - name: Source guard (input-only device boundary)
-        run: python3 -I -B scripts/public/source_guard.py
+        run: python3 -I -B scripts/public/source_guard.py --projection public
 
   windows-msvc:
     name: Windows x64 MSVC (debug, release, asan) and image audit
@@ -48,4 +48,4 @@ jobs:
           persist-credentials: false
       - name: Build and run the offline test suite
         shell: pwsh
-        run: ./scripts/public/build.ps1 -Label ci -ExpectedTests 58 -ImageAudit
+        run: ./scripts/public/build.ps1 -Label ci -ExpectedTests 89 -PrivateBenchJournal Off -ImageAudit
